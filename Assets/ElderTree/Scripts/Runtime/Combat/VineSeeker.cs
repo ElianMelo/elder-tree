@@ -246,6 +246,9 @@ namespace ElderTree.Combat
                     direction = push.sqrMagnitude > 1e-4f ? push.normalized : dir,
                     weight = power > 0.45f ? ImpactWeight.Heavy : ImpactWeight.Light,
                     charged = power > 0.45f,
+                    travel = dir,
+                    normal = normal,
+                    ranged = true,
                     source = owner != null ? owner.gameObject : null
                 };
                 if (t.ReceiveHit(info)) HitTarget?.Invoke(this, t, info);

@@ -96,6 +96,9 @@ namespace ElderTree.Combat
                     weight = ImpactWeight.Heavy,
                     charged = true,
                     breakPower = data.breakPower,
+                    travel = dir,
+                    normal = normal,
+                    ranged = true,
                     source = owner != null ? owner.gameObject : null
                 };
                 if (target.ReceiveHit(info)) HitTarget?.Invoke(this, target, info);

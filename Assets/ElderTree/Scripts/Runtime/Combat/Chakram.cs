@@ -162,6 +162,9 @@ namespace ElderTree.Combat
                     critical = critical,
                     cutPower = data.cutPower,
                     cutWidth = data.cutWidth,
+                    travel = dir,
+                    normal = (transform.position - point).sqrMagnitude > 1e-4f ? (transform.position - point).normalized : -dir,
+                    ranged = true,
                     source = owner != null ? owner.gameObject : null
                 };
                 if (!target.ReceiveHit(info)) continue;
@@ -170,7 +173,6 @@ namespace ElderTree.Combat
                 FXManager.Spawn(FXType.SlashHit, point, Quaternion.LookRotation(dir, Vector3.up), 0.9f);
                 AudioManager.Play(Sfx.BladeHit, point, 0.9f, Random.Range(1.15f, 1.3f));
                 CameraDirector.Instance?.Shake(data.shake, dir);
-                TimeDirector.HitStop(0.035f);
             }
         }
 

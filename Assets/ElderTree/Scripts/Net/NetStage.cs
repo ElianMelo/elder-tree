@@ -479,10 +479,13 @@ namespace ElderTree.Net
             if (i.isSlamWave) f |= 2;
             if (i.critical) f |= 4;
             if (i.explosive) f |= 8;
+            if (i.ranged) f |= 16;
             w.Byte(f);
             w.Byte((byte)Mathf.Clamp(i.breakPower, 0, 255));
             w.Byte((byte)Mathf.Clamp(i.cutPower, 0, 255));
             w.Half(i.cutWidth);
+            w.HalfVec3(i.travel);
+            w.HalfVec3(i.normal);
         }
 
         static DamageInfo ReadHit(ref NetReader r, GameObject source)
@@ -500,9 +503,12 @@ namespace ElderTree.Net
             i.isSlamWave = (f & 2) != 0;
             i.critical = (f & 4) != 0;
             i.explosive = (f & 8) != 0;
+            i.ranged = (f & 16) != 0;
             i.breakPower = r.Byte();
             i.cutPower = r.Byte();
             i.cutWidth = r.Half();
+            i.travel = r.HalfVec3();
+            i.normal = r.HalfVec3();
             i.source = source;
             return i;
         }

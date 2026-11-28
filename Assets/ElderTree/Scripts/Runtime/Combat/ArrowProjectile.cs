@@ -19,6 +19,8 @@ namespace ElderTree.Combat
         public float maxFlightTime = 6f;
         public float stuckLifetime = 25f;
         public const int MaxStuck = 40;
+        /// <summary>Damage multiplier on staggered targets (the chakram uses the same).</summary>
+        public const float CriticalMultiplier = 1.6f;
 
         /// <summary>Raised when an arrow lands on something damageable (HUD hit marker, rumble).</summary>
         public static event System.Action<ArrowProjectile, IDamageable, DamageInfo> HitTarget;
@@ -176,6 +178,9 @@ namespace ElderTree.Combat
         void Impact(Hit hit)
         {
             flying = false;
+            // an element-infused shot bursts in its element where it struck (PlayerController.InfuseShot)
+            var infusion = GetComponentInChildren<FX.InfusionTrail>();
+            if (infusion != null) infusion.Land(hit.point, hit.normal);
             if (trail) trail.emitting = false;
             Vector3 dir = velocity.normalized;
             var target = hit.target;
@@ -184,9 +189,15 @@ namespace ElderTree.Combat
             if (target != null && target.IsAlive)
             {
                 Vector3 push = dir; push.y = 0f;
+                // a stance-broken (or toppled-face) target takes a critical, like the chakram's
+                bool critical = target is IStaggerable st && st.IsStaggered;
                 var info = new DamageInfo
                 {
-                    damage = Mathf.Round(damage * Random.Range(0.96f, 1.04f)),
+                    damage = Mathf.Round(damage * (critical ? CriticalMultiplier : 1f) * Random.Range(0.96f, 1.04f)),
+                    critical = critical,
+                    travel = dir,
+                    normal = hit.normal,
+                    ranged = true,
                     poiseDamage = poise,
                     point = hit.point,
                     direction = push.sqrMagnitude > 1e-4f ? push.normalized : dir,

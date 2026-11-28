@@ -18,7 +18,9 @@ namespace ElderTree.Audio
         WoodGroan, RootSnap, DeepRumble,
         SpellGather, VineCast, VineBurst, OrbCharge, OrbFire, OrbImpact,
         PotionDrink,
-        WaterSplash
+        WaterSplash,
+        // impact materials and ranged hit confirmation (see FX/ImpactFX.cs)
+        ImpactFlesh, ImpactScale, ImpactCrystal, ImpactLeaves, HitConfirm, HitConfirmCrit
     }
 
     /// <summary>
@@ -161,6 +163,11 @@ namespace ElderTree.Audio
         {
             Instance = this;
             foreach (var c in cues) map[c.id] = c;
+            // cues newer than the scene's build come from the impact kit (Resources)
+            var kit = ElderTree.FX.ImpactKit.Instance;
+            if (kit != null)
+                foreach (var c in kit.cues)
+                    if (c != null && c.clips != null && c.clips.Length > 0 && !map.ContainsKey(c.id)) map[c.id] = c;
             pool = new Voice[Mathf.Max(8, voices)];
             for (int i = 0; i < pool.Length; i++)
             {

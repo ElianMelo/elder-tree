@@ -190,6 +190,10 @@ namespace ElderTree.Enemies
             health = maxHealth;
             CaptureRig();
             CaptureMaterials();
+            if (surface == ImpactSurface.Generic) surface = ImpactSurface.Bark;
+            if (impactScale == 1f) impactScale = 1.5f;        // an 11 m giant: bigger splinters, more leaves
+            // planted on its roots: the torso twists on the hips, nothing slides (the feet stay where the IK put them)
+            SetupHitReaction(torso, 4f, 0f, 9f, Vector3.up * 2f);
         }
 
         void CaptureRig()
@@ -1255,10 +1259,21 @@ namespace ElderTree.Enemies
             if (leg >= 0) dmg *= footDamageScale;
             dmg = Mathf.Round(dmg);
             health = Mathf.Max(0f, health - dmg);
-            flash = 1f;
+            flash = Mathf.Max(flash, face ? 1f : HitFlash(info));
             agitation = Mathf.Max(agitation, face ? 1f : 0.55f);
-            FXManager.Spawn(FXType.HitSpark, info.point, Quaternion.LookRotation(-info.direction + Vector3.up * 0.3f), info.weight == ImpactWeight.Light ? 1.1f : 1.5f);
-            AudioManager.Play(Sfx.Knock, info.point, 0.9f, info.weight == ImpactWeight.Light ? 0.6f : 0.5f);
+            var shownHit = info;
+            shownHit.critical |= face;
+            PresentHit(shownHit, State == Mode.Toppled ? 0.5f : leg >= 0 ? 0.35f : 1f);
+            AudioManager.Play(Sfx.Knock, info.point, 0.7f, info.weight == ImpactWeight.Light ? 0.6f : 0.5f);
+            {
+                // the head jerks off the blow and the canopy shivers
+                float k = ImpactFX.Strength(shownHit);
+                float side = Mathf.Sign(Vector3.Dot(info.Travel, transform.right) + 1e-4f);
+                headPitch -= 5f * k;
+                headYaw += side * 7f * k;
+                torsoRoll -= side * 2.5f * k;
+                agitation = Mathf.Max(agitation, 0.7f);
+            }
             if (face)
             {
                 FXManager.Spawn(FXType.LeafBurst, info.point, Quaternion.LookRotation(Vector3.up), 1f);
@@ -1266,7 +1281,7 @@ namespace ElderTree.Enemies
                 AudioManager.Play(Sfx.Stagger, info.point, 0.9f, 0.7f);
                 if (Random.value < 0.4f) Groan(1.3f, 0.6f);
             }
-            else if (leg < 0 && Random.value < 0.5f) FXManager.Spawn(FXType.LeafBurst, info.point, Quaternion.LookRotation(Vector3.up), 1.2f);
+
             var shown = info;
             shown.damage = dmg;
             RaiseDamaged(shown, false);

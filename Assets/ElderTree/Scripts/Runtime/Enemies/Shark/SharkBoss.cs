@@ -139,6 +139,10 @@ namespace ElderTree.Enemies
             poise = maxPoise;
             CaptureRig();
             SetBodyColliders(false);
+            if (surface == ImpactSurface.Generic) surface = ImpactSurface.Flesh;
+            if (impactScale == 1f) impactScale = 1.25f;
+            // a heavy swimmer: twists round its middle and is shoved a little along the blow
+            SetupHitReaction(pivot, 6f, 0.14f, 14f, Vector3.zero);
         }
 
         void CaptureRig()
@@ -1117,9 +1121,15 @@ namespace ElderTree.Enemies
                 poise -= info.poiseDamage;
                 if (poise <= 0f) { poise = maxPoise; broke = true; }
             }
-            flash = 1f;
-            FXManager.Spawn(FXType.HitSpark, info.point, Quaternion.LookRotation(-info.direction + Vector3.up * 0.3f), info.weight == ImpactWeight.Light ? 1f : 1.4f);
-            AudioManager.Play(Sfx.DummyHit, info.point, 0.9f, info.weight == ImpactWeight.Light ? 0.7f : 0.55f);
+            flash = Mathf.Max(flash, HitFlash(info));
+            PresentHit(info, State == Mode.Staggered ? 0.6f : 1f);
+            AudioManager.Play(Sfx.DummyHit, info.point, 0.6f, info.weight == ImpactWeight.Light ? 0.7f : 0.55f);
+            // it bleeds and lashes: the jaw gapes, the tail whips away from the wound, the body rolls off the blow
+            float k = ImpactFX.Strength(info);
+            float side = Mathf.Sign(Vector3.Dot(info.Travel, transform.right) + 1e-4f);
+            jawAngle += 9f * k;
+            tailYaw += side * 16f * k;
+            bank -= side * 6f * k;
             RaiseDamaged(info, broke);
             if (health <= 0f) { Die(); return true; }
             if (broke) OnStanceBreak();

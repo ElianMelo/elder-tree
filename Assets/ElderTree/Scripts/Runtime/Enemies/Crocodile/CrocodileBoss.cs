@@ -135,6 +135,10 @@ namespace ElderTree.Enemies
             poise = maxPoise;
             CalibrateJaw();
             SetBodyColliders(false);
+            if (surface == ImpactSurface.Generic) surface = ImpactSurface.Scale;
+            if (impactScale == 1f) impactScale = 1.2f;
+            // a big airframe: it rocks on its wings more than it is shoved
+            SetupHitReaction(pivot, 8f, 0.2f, 16f, Vector3.up * 0.5f);
         }
 
         void OnDestroy()
@@ -1143,9 +1147,16 @@ namespace ElderTree.Enemies
                 poise -= info.poiseDamage;
                 if (Poise <= 0f) { poise = maxPoise; broke = true; }
             }
-            flash = 1f;
-            FXManager.Spawn(FXType.HitSpark, info.point, Quaternion.LookRotation(-info.direction + Vector3.up * 0.3f), info.weight == ImpactWeight.Light ? 1f : 1.4f);
-            AudioManager.Play(Sfx.MetalHit, info.point, 0.9f, info.weight == ImpactWeight.Light ? 1.05f : 0.85f);
+            flash = Mathf.Max(flash, HitFlash(info));
+            PresentHit(info, State == Mode.Staggered ? 0.6f : 1f);
+            AudioManager.Play(Sfx.MetalHit, info.point, 0.45f, info.weight == ImpactWeight.Light ? 1.05f : 0.85f);
+            // the jaw snaps, the wings rock away from the blow, the engine coughs
+            float k = ImpactFX.Strength(info);
+            float side = Mathf.Sign(Vector3.Dot(info.Travel, transform.right) + 1e-4f);
+            jawAngle += 14f * k;
+            bank -= side * 10f * k;
+            pitch -= 4f * k;
+            engineRev = Mathf.Min(1f, engineRev + 0.25f * k);
             RaiseDamaged(info, broke);
             if (Health <= 0f) { Die(); return true; }
             if (broke) OnStanceBreak();

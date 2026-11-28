@@ -233,6 +233,37 @@ namespace ElderTree.EditorTools
         /// <summary>The Shark's spinning breach flying past the camera: a deep bass whoosh. Not heard by ear yet.</summary>
         public static AudioClip SharkIntroPass() => Loop("Cinematic Sounds/cinematic_deep_bass_pass_whoosh_04", Use.OneShot);
 
+        /// <summary>
+        /// Impact materials and ranged hit confirmation (Docs/HIT_FEEDBACK.md). They ship in Resources/ImpactKit, which
+        /// every scene merges at load, so changing them needs only "Elder Tree/4b. Build Impact FX". None heard by ear yet.
+        /// </summary>
+        public static AudioManager.Cue[] ImpactCues()
+        {
+            const string B = "Guns_Weapons/Bullets/";
+            var cues = new[]
+            {
+                // shark: a wet bite into meat
+                C(Sfx.ImpactFlesh, P(B + "bullet_impact_body_flesh_01", B + "bullet_impact_body_flesh_03", B + "bullet_impact_body_flesh_05",
+                                     B + "bullet_impact_body_flesh_06", B + "bullet_impact_body_flesh_08"), 0.8f, 0.92f, 1.06f, 0.75f),
+                // crocodile: a hard crack off armoured hide
+                C(Sfx.ImpactScale, P(B + "bullet_impact_rock_01", B + "bullet_impact_rock_03", B + "bullet_impact_rock_05", B + "bullet_impact_rock_07"),
+                    0.62f, 0.9f, 1.05f, 0.75f),
+                // fairy: struck moonlight, a brittle crystalline crack (physical, not a magic sparkle)
+                C(Sfx.ImpactCrystal, P(B + "bullet_impact_ice_01", B + "bullet_impact_ice_03", B + "bullet_impact_ice_05", B + "bullet_impact_ice_07",
+                                       B + "bullet_impact_ice_09"), 0.55f, 0.95f, 1.1f, 0.75f),
+                // druid: the leaves of the canopy thrashed by the blow (the boss's own knock is the wood)
+                C(Sfx.ImpactLeaves, P(B + "bullet_impact_grass_01", B + "bullet_impact_grass_03", B + "bullet_impact_grass_05", B + "bullet_impact_grass_07"),
+                    0.6f, 0.9f, 1.08f, 0.75f),
+                // the shooter's confirm: a small dry tick of steel, 2D so a hit 40 m away still registers
+                C(Sfx.HitConfirm, P("Guns_Weapons/Knife_Sword_Pick/knife_hit_small_02", "Guns_Weapons/Knife_Sword_Pick/knife_hit_small_05",
+                                    "Guns_Weapons/Knife_Sword_Pick/knife_hit_small_08"), 0.42f, 1.05f, 1.15f, 0f, 0.025f),
+                // a critical: the blade rings
+                C(Sfx.HitConfirmCrit, P("Guns_Weapons/Knife_Sword_Pick/sword_hit_impact_ringing_01"), 0.4f, 1.1f, 1.2f, 0f, 0.1f),
+            };
+            Configure(cues.SelectMany(c => c.clips), Use.OneShot);
+            return cues;
+        }
+
         static AudioManager.MusicTrack Music(string rel, float volume, float loopStart, float loopEnd) =>
             new() { clip = Loop(rel, Use.Ambience), volume = volume, loopStart = loopStart, loopEnd = loopEnd };
 

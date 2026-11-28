@@ -154,6 +154,9 @@ namespace ElderTree.Enemies
             CaptureRig();
             if (bodyLight) glowBase = bodyLight.intensity;
             if (wingDust) dustBase = wingDust.emission.rateOverTime.constant;
+            if (surface == ImpactSurface.Generic) surface = ImpactSurface.Fae;
+            // light and hovering: she rocks a lot and is pushed back through the air
+            SetupHitReaction(pivot, 11f, 0.3f, 24f, Vector3.up * 0.7f);
         }
 
         void CaptureRig()
@@ -1106,13 +1109,17 @@ namespace ElderTree.Enemies
                 poise -= info.poiseDamage;
                 if (poise <= 0f) { poise = maxPoise; broke = true; }
             }
-            flash = 1f;
-            FXManager.Spawn(FXType.HitSpark, info.point, Quaternion.LookRotation(-info.direction + Vector3.up * 0.3f), info.weight == ImpactWeight.Light ? 0.8f : 1.1f);
-            AudioManager.Play(Sfx.DummyHit, info.point, 0.8f, info.weight == ImpactWeight.Light ? 1f : 0.85f);
-            // a flinch: recoils away from the blow
-            Vector3 lv = transform.InverseTransformDirection(info.direction);
-            lean -= lv.z * 10f;
-            bank += lv.x * 10f;
+            flash = Mathf.Max(flash, HitFlash(info));
+            PresentHit(info, State == Mode.Staggered ? 0.5f : 1f);
+            AudioManager.Play(Sfx.DummyHit, info.point, 0.5f, info.weight == ImpactWeight.Light ? 1f : 0.85f);
+            // a flinch: recoils away from the blow, the wings beat hard to catch herself, her glow flares, the head turns
+            float k = ImpactFX.Strength(info);
+            Vector3 lv = transform.InverseTransformDirection(info.Travel);
+            lean -= lv.z * 8f * k;
+            bank += lv.x * 8f * k;
+            headTilt += lv.x * 10f * k;
+            wingAmp += 9f * k;
+            if (bodyLight) bodyLight.intensity += glowBase * 0.9f * k;
             RaiseDamaged(info, broke);
             if (health <= 0f) { Die(); return true; }
             if (broke) OnStanceBreak();
@@ -1284,7 +1291,7 @@ namespace ElderTree.Enemies
             flash = Mathf.MoveTowards(flash, 0f, dt * 6f);
             if (!(flash > 0f || flashWasOn) || flashRenderers == null) return;
             flashWasOn = flash > 0f;
-            Color c = new Color(0.75f, 0.85f, 1f) * (flash * flash * 0.8f);
+            Color c = new Color(1f, 0.78f, 0.5f) * (flash * flash * 0.9f);   // warm: a pale-blue flash vanished on her
             foreach (var r in flashRenderers)
             {
                 if (!r) continue;

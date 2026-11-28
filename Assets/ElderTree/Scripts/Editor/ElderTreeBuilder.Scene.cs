@@ -38,6 +38,7 @@ namespace ElderTree.EditorTools
             log.AppendLine(BuildFairyMaskSet());    // the Fairy's reward: fae body, twin daggers, Moon Chakram, Moonfall
             log.AppendLine(BuildMaskModels());      // what the four masks share: carved wood inside, icons, the pickup
             log.AppendLine(BuildPrefabs());
+            log.AppendLine(BuildImpactFX());       // hit materials + ranged glints (Resources/ImpactKit, merged by every scene)
             log.AppendLine(BuildAudio());
             log.AppendLine(RenderClubIcon());
             log.AppendLine(ImportBowIcon());

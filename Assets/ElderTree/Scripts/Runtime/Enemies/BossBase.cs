@@ -74,6 +74,44 @@ namespace ElderTree.Enemies
         }
         protected abstract bool LocalReceiveHit(in DamageInfo info);
 
+        // ------------------------------------------------------------------ hit feedback (Docs/HIT_FEEDBACK.md)
+        [Header("Hit feedback")]
+        [Tooltip("What the body is made of: picks the impact effect and sound.")]
+        public FX.ImpactSurface surface = FX.ImpactSurface.Generic;
+        [Tooltip("Impact effect size for this body (the Druid is huge).")]
+        public float impactScale = 1f;
+
+        HitReaction react;
+        /// <summary>The procedural flinch (added by the boss in Awake through <see cref="SetupHitReaction"/>).</summary>
+        protected HitReaction React => react;
+
+        /// <summary>Give the boss a flinch on <paramref name="body"/>. Tuning that suits a body of this size.</summary>
+        protected HitReaction SetupHitReaction(Transform body, float twist, float push, float maxAngle, Vector3 centreOffset)
+        {
+            if (body == null) return null;
+            react = GetComponent<HitReaction>();
+            if (react == null) react = gameObject.AddComponent<HitReaction>();
+            react.body = body;
+            react.twist = twist;
+            react.push = push;
+            react.maxAngle = maxAngle;
+            react.centreOffset = centreOffset;
+            return react;
+        }
+
+        /// <summary>
+        /// The struck body answers a landed blow: the impact effect in its own material at the point, and the flinch.
+        /// <paramref name="reactScale"/> lets a boss soften the flinch in states where it should hold still (a grab).
+        /// </summary>
+        /// <summary>How hard the body's hit flash lights up: a stream of light arrows must not wash the boss out.</summary>
+        protected static float HitFlash(in DamageInfo info) => Mathf.Clamp01(0.35f + 0.4f * FX.ImpactFX.Strength(info));
+
+        protected void PresentHit(in DamageInfo info, float reactScale = 1f)
+        {
+            FX.ImpactFX.Play(surface, info, impactScale);
+            if (react != null && reactScale > 0f) react.Kick(info, FX.ImpactFX.Strength(info) * reactScale);
+        }
+
         // ------------------------------------------------------------------ first-meeting cinematic
         /// <summary>Does this boss have a first-meeting cinematic (<see cref="BossCinematic"/> plays it once per save)?</summary>
         public virtual bool HasIntroCinematic => false;

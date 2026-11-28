@@ -1,0 +1,185 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05bf3907989fbef489c066ee9406f1fc, type: 3}
+  m_Name: ImpactKit
+  m_EditorClassIdentifier: ElderTree.Runtime::ElderTree.FX.ImpactKit
+  effects:
+  - type: 29
+    prefab: {fileID: 5932050115484026959, guid: 57206c12e47ba6d49b483afa087924da, type: 3}
+    prewarm: 6
+  - type: 18
+    prefab: {fileID: 531221793438084716, guid: 522fd6bc854d6954282a1a123667214a, type: 3}
+    prewarm: 4
+  - type: 19
+    prefab: {fileID: 7670334700962555030, guid: 16fcb125d5693064ea3e1879f0e32f8a, type: 3}
+    prewarm: 4
+  - type: 20
+    prefab: {fileID: 8131613373520973864, guid: 02d7aee7be24bad4f9c87f0ded80d0c5, type: 3}
+    prewarm: 4
+  - type: 21
+    prefab: {fileID: 377360397134656715, guid: a8701cb2b9e5dce4a87ab76e17aef15b, type: 3}
+    prewarm: 4
+  - type: 22
+    prefab: {fileID: 7883170910227933754, guid: b05b98bb82b568c4bb4c76b2b7a79b72, type: 3}
+    prewarm: 4
+  - type: 23
+    prefab: {fileID: 4469088252622593551, guid: cc1feb49fd2a4984ba55c7fb2dfae1fc, type: 3}
+    prewarm: 4
+  - type: 24
+    prefab: {fileID: 7849407129532709750, guid: 1370e6186a8e13142a2514da0b10e5d8, type: 3}
+    prewarm: 4
+  - type: 25
+    prefab: {fileID: 3446053481295875247, guid: 18c65f3f998bb044e97eba14bb25f463, type: 3}
+    prewarm: 4
+  - type: 28
+    prefab: {fileID: 231462689275919282, guid: 7967654825dfbad4cb1889579a23ec0f, type: 3}
+    prewarm: 3
+  - type: 30
+    prefab: {fileID: 5461375312909559155, guid: e493b8f8f88f25349bbbd8725ee08ade, type: 3}
+    prewarm: 2
+  - type: 35
+    prefab: {fileID: 4002456217782332449, guid: df5c15438c3b28349bffdca89faaf4ee, type: 3}
+    prewarm: 3
+  - type: 31
+    prefab: {fileID: 3363794866616450383, guid: c952ad210781db54a8b96a2823d56f3b, type: 3}
+    prewarm: 2
+  - type: 36
+    prefab: {fileID: 438611375961176298, guid: ce1fa91785f16a64d98a7e544614fb9a, type: 3}
+    prewarm: 3
+  - type: 32
+    prefab: {fileID: 109575420679447053, guid: 53bc5a21a6e23b449bbb45b43ab5eff7, type: 3}
+    prewarm: 2
+  - type: 37
+    prefab: {fileID: 5331463311392507535, guid: e1c7a9f4d10851a4aa7563e9edb0ce4b, type: 3}
+    prewarm: 3
+  - type: 33
+    prefab: {fileID: 7027058510240392979, guid: c5249a86f85e4984a8317b03ed650e0c, type: 3}
+    prewarm: 2
+  - type: 38
+    prefab: {fileID: 6717423053005489211, guid: f4d3635802a2a2a4b8f8e334e6b97939, type: 3}
+    prewarm: 3
+  - type: 34
+    prefab: {fileID: 5938795155497572782, guid: c2d4e4ca3175fbf47b0b1943b016c19d, type: 3}
+    prewarm: 2
+  cues:
+  - id: 68
+    layer: 0
+    clips:
+    - {fileID: 8300000, guid: 323fe01f7b57ce7429681e5705d919fe, type: 3}
+    - {fileID: 8300000, guid: e6544bfcabf07624abac3a6b3c06b950, type: 3}
+    - {fileID: 8300000, guid: 29a7a89cd08c1194d84f79eb943b3d24, type: 3}
+    - {fileID: 8300000, guid: 97fd7a0ee1184c647a98ce5df3104df7, type: 3}
+    - {fileID: 8300000, guid: 7d95948211f2aa04799ed78d77169b89, type: 3}
+    volume: 0.8
+    pitchMin: 0.92
+    pitchMax: 1.06
+    spatial: 0.75
+    minInterval: 0.03
+    maxVoices: 0
+  - id: 69
+    layer: 0
+    clips:
+    - {fileID: 8300000, guid: ea1826a70ede1ae44872ec2398a3e324, type: 3}
+    - {fileID: 8300000, guid: a525cfd1a9a29f0409380a169375e03a, type: 3}
+    - {fileID: 8300000, guid: 0fff1be3564c70345aa46afee4593235, type: 3}
+    - {fileID: 8300000, guid: ac4ced05126165c4fac830c9104e37a0, type: 3}
+    volume: 0.62
+    pitchMin: 0.9
+    pitchMax: 1.05
+    spatial: 0.75
+    minInterval: 0.03
+    maxVoices: 0
+  - id: 70
+    layer: 0
+    clips:
+    - {fileID: 8300000, guid: 5c17f17cc029eb8489a367e85f9b35b9, type: 3}
+    - {fileID: 8300000, guid: b66febff483e8e44b96aa3ea20a2646e, type: 3}
+    - {fileID: 8300000, guid: 67cc854b6a36f0d4594c59babe28f2db, type: 3}
+    - {fileID: 8300000, guid: edef83c2525a7a94e83357e717442035, type: 3}
+    - {fileID: 8300000, guid: 88107e2704033ce46be0fce88c81c473, type: 3}
+    volume: 0.55
+    pitchMin: 0.95
+    pitchMax: 1.1
+    spatial: 0.75
+    minInterval: 0.03
+    maxVoices: 0
+  - id: 71
+    layer: 0
+    clips:
+    - {fileID: 8300000, guid: 0ba1b031d7c507044a1e7f5a131f8a80, type: 3}
+    - {fileID: 8300000, guid: a537f4f1d9074044b930e95c5bacf36b, type: 3}
+    - {fileID: 8300000, guid: a58b79cabb8ad4941b585976ec21954e, type: 3}
+    - {fileID: 8300000, guid: bcfdeb7d8b5cf9841ba8171d3d95929a, type: 3}
+    volume: 0.6
+    pitchMin: 0.9
+    pitchMax: 1.08
+    spatial: 0.75
+    minInterval: 0.03
+    maxVoices: 0
+  - id: 72
+    layer: 0
+    clips:
+    - {fileID: 8300000, guid: 2d091ca12eb0d6b449b8e222efa1f95c, type: 3}
+    - {fileID: 8300000, guid: 30f338543d051c241b02cea529084afd, type: 3}
+    - {fileID: 8300000, guid: 4476b8e789bb5c342b4adefeaa957bb6, type: 3}
+    volume: 0.42
+    pitchMin: 1.05
+    pitchMax: 1.15
+    spatial: 0
+    minInterval: 0.025
+    maxVoices: 0
+  - id: 73
+    layer: 0
+    clips:
+    - {fileID: 8300000, guid: ff4eff5c824690a4aaa8f1d7515bb6c2, type: 3}
+    volume: 0.4
+    pitchMin: 1.1
+    pitchMax: 1.2
+    spatial: 0
+    minInterval: 0.1
+    maxVoices: 0
+  elements:
+  - element: 0
+    color: {r: 1, g: 0.68, b: 0.3, a: 1}
+    charge: {fileID: 8571535488625640376, guid: 29771125c72af0d4fa2575ce585651ab, type: 3}
+    trail: {fileID: 63393150559066295, guid: eabfb968a4a7ddb478a550a7a1c90f8a, type: 3}
+    ready: 30
+    burst: 35
+    hasBurst: 1
+  - element: 1
+    color: {r: 0.25, g: 0.68, b: 1, a: 1}
+    charge: {fileID: 8058013026820706939, guid: b6a5b218ac372394398ff9ed4435e4f6, type: 3}
+    trail: {fileID: 3250722021145164183, guid: dd943d959a3bd3448b1ef1d26c867a6c, type: 3}
+    ready: 31
+    burst: 36
+    hasBurst: 1
+  - element: 2
+    color: {r: 0.4, g: 1, b: 0.28, a: 1}
+    charge: {fileID: 2716812151154997108, guid: 66d8561aa57ee4b4d8c098e7f8830ef3, type: 3}
+    trail: {fileID: 1884185957657991531, guid: aba42daef81904547901a0e1f6e8b259, type: 3}
+    ready: 32
+    burst: 37
+    hasBurst: 1
+  - element: 3
+    color: {r: 1, g: 0.38, b: 0.76, a: 1}
+    charge: {fileID: 1130913664007767663, guid: 5105dc7f9f7e8c14792e5e6a6cfe3a8a, type: 3}
+    trail: {fileID: 6424142573835422051, guid: 8a8bce4e4586da044931545aa4289c16, type: 3}
+    ready: 33
+    burst: 38
+    hasBurst: 1
+  - element: 4
+    color: {r: 1, g: 0.46, b: 0.1, a: 1}
+    charge: {fileID: 1539523787994456195, guid: 1aa45605f2d1230448051e3dbc91c200, type: 3}
+    trail: {fileID: 6518054411104613700, guid: 86b6c45f054f9204ea96079e055041e2, type: 3}
+    ready: 34
+    burst: 35
+    hasBurst: 0
