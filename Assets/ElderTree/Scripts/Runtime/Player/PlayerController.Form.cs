@@ -289,6 +289,8 @@ namespace ElderTree.Player
             FXManager.Spawn(FXType.Smoke, from + vel.normalized * 0.4f, look, 0.45f);
             FXManager.Spawn(FXType.DustSmall, transform.position, Quaternion.identity, 1.2f);
             AudioManager.Play(Sfx.CannonFire, from, 1f, Random.Range(0.95f, 1.05f));
+            RangedReleaseFeel(from, vel.normalized, 1.5f, false);
+            InfuseShot(shell.transform, false);
             CameraDirector.Instance?.Shake(c.shake, -vel.normalized);
             CameraDirector.Instance?.FovKick(c.fovKick);
             input.Rumble(0.8f, 0.6f, 0.2f);

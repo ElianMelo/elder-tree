@@ -107,6 +107,7 @@ namespace ElderTree.Player
             prevYaw = transform.eulerAngles.y;
             InitForms();
             VineSeeker.HitTarget += OnVineSeekerHit;
+            HookRangedFeel(true);
         }
 
         void OnDestroy()
@@ -114,6 +115,7 @@ namespace ElderTree.Player
             All.Remove(this);
             if (IsRemote) return;
             VineSeeker.HitTarget -= OnVineSeekerHit;
+            HookRangedFeel(false);
             if (Instance == this) Instance = null;
         }
 
@@ -210,6 +212,7 @@ namespace ElderTree.Player
             UpdateHeldOrb();
             UpdateVisualRoll();
             UpdateFlask(Time.deltaTime);
+            UpdateChargeAura(Time.deltaTime);
         }
 
         // ------------------------------------------------------------------ lock-on while aiming

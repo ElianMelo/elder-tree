@@ -232,6 +232,7 @@ namespace ElderTree.Player
 
             Quaternion look = Quaternion.LookRotation(vel);
             FXManager.Spawn(FXType.DustSmall, muzzle, look, 0.35f);
+            RangedReleaseFeel(muzzle, vel.normalized, 1.1f, true);
             AudioManager.Play(Sfx.CrossbowFire, muzzle, 1f, Random.Range(0.96f, 1.04f));
             CameraDirector.Instance?.Shake(cb.shake, -vel.normalized);
             CameraDirector.Instance?.FovKick(cb.fovKick);

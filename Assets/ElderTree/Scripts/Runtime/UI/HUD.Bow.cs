@@ -19,8 +19,9 @@ namespace ElderTree.UI
         readonly VisualElement[] chTicks = new VisualElement[4];
         VisualElement bowSlot, clubSlot;
         Label ammoLabel;
-        float fullDrawPulse, hitFlash;
-        bool hitWasFull;
+        float fullDrawPulse, hitFlash, shotKick;
+        bool hitWasFull, hitWasCrit;
+        float hitSize = 1f;
 
         static readonly Vector2[] TickDirs = { Vector2.up, Vector2.right, Vector2.down, Vector2.left };
 
@@ -44,7 +45,10 @@ namespace ElderTree.UI
             if (player != null)
             {
                 player.FullDrawReached += () => fullDrawPulse = 1f;
+                player.RangedFired += s => shotKick = Mathf.Max(shotKick, Mathf.Clamp(s, 0.3f, 1.6f));
+                player.RangedHitConfirmed += OnRangedConfirmed;
             }
+            CannonShell.HitTarget += OnShellHit;
             ArrowProjectile.HitTarget += OnArrowHit;
             VineSeeker.HitTarget += OnSpellHit;
             DruidOrb.HitTarget += OnOrbHit;
@@ -59,18 +63,33 @@ namespace ElderTree.UI
             DruidOrb.HitTarget -= OnOrbHit;
             VineRing.HitTarget -= OnRingHit;
             Chakram.HitTarget -= OnChakramHit;
+            CannonShell.HitTarget -= OnShellHit;
+            if (player != null) player.RangedHitConfirmed -= OnRangedConfirmed;
         }
 
-        void OnChakramHit(Chakram c, IDamageable target, DamageInfo info) { hitFlash = 1f; hitWasFull = false; }
+        void OnShellHit(CannonShell s, IDamageable target, DamageInfo info) { hitFlash = 1f; ResetHitMark(info); hitWasFull = true; }
 
-        void OnRingHit(VineRing r, IDamageable target, DamageInfo info) { hitFlash = 1f; hitWasFull = true; }
+        /// <summary>The player's own shot landed (any weapon, including ones without a marker handler of their own).</summary>
+        void OnRangedConfirmed(DamageInfo info, float dist) { hitFlash = 1f; ResetHitMark(info); }
 
-        void OnSpellHit(VineSeeker v, IDamageable target, DamageInfo info) { hitFlash = 1f; hitWasFull = v != null && v.Power > 0.6f; }
-        void OnOrbHit(DruidOrb o, IDamageable target, DamageInfo info) { hitFlash = 1f; hitWasFull = true; }
+        void OnChakramHit(Chakram c, IDamageable target, DamageInfo info) { hitFlash = 1f; ResetHitMark(info); hitWasFull = false; }
+
+        void OnRingHit(VineRing r, IDamageable target, DamageInfo info) { hitFlash = 1f; ResetHitMark(info); hitWasFull = true; }
+
+        void OnSpellHit(VineSeeker v, IDamageable target, DamageInfo info) { hitFlash = 1f; ResetHitMark(info); hitWasFull = v != null && v.Power > 0.6f; }
+        void OnOrbHit(DruidOrb o, IDamageable target, DamageInfo info) { hitFlash = 1f; ResetHitMark(info); hitWasFull = true; }
+
+        /// <summary>Marker size and colour from the blow: a critical gets the big red one, heavier hits a bigger one.</summary>
+        void ResetHitMark(in DamageInfo info)
+        {
+            hitWasCrit = info.critical;
+            hitSize = info.critical ? 1.6f : info.weight != ImpactWeight.Light || info.charged ? 1.2f : 1f;
+        }
 
         void OnArrowHit(ArrowProjectile a, IDamageable target, DamageInfo info)
         {
             hitFlash = 1f;
+            ResetHitMark(info);
             hitWasFull = a != null && a.FullDraw;
         }
 
@@ -97,6 +116,11 @@ namespace ElderTree.UI
 
             // spread: wide while nocking, tight at the anchor
             float spread = Mathf.Lerp(38f, 11f, Ease.OutCubic(draw));
+            // the shot kicks the sign open and up, then it settles
+            shotKick = Mathf.MoveTowards(shotKick, 0f, dt * 5f);
+            float kick = Ease.OutCubic(Mathf.Clamp01(shotKick));
+            spread += kick * 20f;
+            crosshair.style.translate = new Translate(0f, -kick * 7f);
             if (player != null && player.CurrentBowPhase == Player.BowPhase.Renock) spread = 38f;
             fullDrawPulse = Mathf.MoveTowards(fullDrawPulse, 0f, dt * 4f);
             float pop = 1f + Ease.OutCubic(fullDrawPulse) * 0.35f;
@@ -111,12 +135,16 @@ namespace ElderTree.UI
             float ds = onTarget ? 1.25f : 1f;
             chDot.style.scale = new Scale(new Vector3(ds, ds, 1f));
 
-            hitFlash = Mathf.MoveTowards(hitFlash, 0f, dt * 3.2f);
+            hitFlash = Mathf.MoveTowards(hitFlash, 0f, dt * (hitWasCrit ? 2.4f : 3.2f));
             chHit.style.opacity = hitFlash;
-            float hs = 1f + (1f - hitFlash) * 0.5f;
+            // pops in big and snaps to size, then drifts outward as it fades
+            float hitPop = hitFlash > 0.85f ? Mathf.Lerp(1f, 1.35f, (hitFlash - 0.85f) / 0.15f) : 1f;
+            float hs = hitSize * hitPop * (1f + (1f - hitFlash) * 0.5f);
             chHit.style.scale = new Scale(new Vector3(hs, hs, 1f));
+            chHit.style.rotate = new Rotate(hitWasCrit ? (1f - hitFlash) * 25f : 0f);
+            Color armColor = hitWasCrit ? new Color(1f, 0.32f, 0.22f) : hitWasFull ? Palette.Lantern : new Color(1f, 0.97f, 0.9f);
             foreach (var arm in chHit.Children())
-                arm.style.backgroundColor = hitWasFull ? Palette.Lantern : new Color(1f, 0.97f, 0.9f);
+                arm.style.backgroundColor = armColor;
 
             // the lock-on reticle steps back while the bow's own sign is up
             if (reticle != null) reticle.style.opacity = (1f - reticlePop * 0.7f) * (1f - aim * 0.85f);

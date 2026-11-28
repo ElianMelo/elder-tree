@@ -252,6 +252,7 @@ namespace ElderTree.Player
                         input.Rumble(0.04f, 0.16f, 0.06f);
                         FullDrawReached?.Invoke();
                     }
+                    DrawTensionRumble(dt);
                     if (fireQueued && BowDraw >= b.minDrawToFire) Loose();
                     break;
                 }
@@ -365,6 +366,7 @@ namespace ElderTree.Player
             ArrowFired?.Invoke(arrow);
 
             bowRig.OnRelease(power);
+            RangedReleaseFeel(bowRig.ArrowRestWorld, vel.normalized, 0.4f + 0.6f * power, true);
             AudioManager.Play(Sfx.BowRelease, start, Mathf.Lerp(0.6f, 1f, power), Mathf.Lerp(1.08f, 0.94f, power));
             CameraDirector.Instance?.FovKick(Mathf.Lerp(0.6f, 2.2f, power));
             CameraDirector.Instance?.Shake(Mathf.Lerp(0.04f, 0.14f, power), -transform.forward);

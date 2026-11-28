@@ -212,6 +212,7 @@ namespace ElderTree.Player
             AudioManager.Play(Sfx.VineCast, from, 1f, castHeavy ? 0.88f : Random.Range(0.97f, 1.07f));
             CameraDirector.Instance?.Shake(0.08f + 0.18f * power, -dir);
             CameraDirector.Instance?.FovKick(1.2f + 2f * power);
+            RangedFired?.Invoke(0.5f + 0.7f * power);
             input.Rumble(0.15f + 0.4f * power, 0.3f + 0.4f * power, 0.1f);
             StirLeaves(1f);
             SpellCast?.Invoke(s);
@@ -339,6 +340,7 @@ namespace ElderTree.Player
 
             AudioManager.Play(Sfx.OrbFire, from, 1f, Random.Range(0.95f, 1.05f));
             CameraDirector.Instance?.Shake(o.shake, -vel.normalized);
+            RangedFired?.Invoke(1.2f);
             CameraDirector.Instance?.FovKick(o.fovKick);
             input.Rumble(0.4f, 0.5f, 0.14f);
             Vector3 back = -vel; back.y = 0f;

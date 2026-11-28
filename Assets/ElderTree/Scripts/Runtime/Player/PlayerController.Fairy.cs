@@ -157,6 +157,11 @@ namespace ElderTree.Player
             chakramT = 0f;
             animator.SetFloat(HActionSpeed, 1.25f);
             animator.CrossFadeInFixedTime("Fairy_ChakramThrow", 0.06f);
+            // wind-up: the crescent sings as the arm draws back, its pink light swelling (the charge aura)
+            if (CurrentRig != null && CurrentRig.chakram != null)
+                AudioManager.Play(Sfx.BladeRing, CurrentRig.chakram.position, 0.4f, 1.9f);
+            auraPulse = 1f;
+            input.Rumble(0.03f, 0.12f, 0.12f);
         }
 
         void ReleaseChakram(ChakramData d)
@@ -175,6 +180,8 @@ namespace ElderTree.Player
             ArrowsLoosed++;
             CameraDirector.Instance?.Shake(0.06f, transform.forward);
             input.Rumble(0.15f, 0.35f, 0.08f);
+            RangedReleaseFeel(from, (target - from).normalized, 0.7f, false);
+            InfuseShot(c.transform, false);
         }
 
         void OnChakramCaught()
