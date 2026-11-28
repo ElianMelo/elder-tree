@@ -52,6 +52,9 @@ namespace ElderTree.UI
         PlayerInputReader input;
         bool locked;
         float inputAfter;
+        // a click counts only if its press began after the page it lands on appeared (the title's "press any
+        // button" click must not also activate the menu item that shows up under the cursor)
+        float pageShownAt = -1f, pointerDownAt = -99f;
 
         readonly List<Item> items = new();
         int itemIndex;
@@ -197,6 +200,8 @@ namespace ElderTree.UI
             if (hudStyle) root.styleSheets.Add(hudStyle);
             if (menuStyle) root.styleSheets.Add(menuStyle);
             root.AddToClassList("mm-root");
+            root.RegisterCallback<PointerDownEvent>(_ => pointerDownAt = Time.unscaledTime, TrickleDown.TrickleDown);
+            root.RegisterCallback<ClickEvent>(e => { if (pointerDownAt <= pageShownAt) e.StopImmediatePropagation(); }, TrickleDown.TrickleDown);
 
             bgBack = El("mm-vista", root);
             bgFront = El("mm-vista", root);
@@ -538,6 +543,7 @@ namespace ElderTree.UI
             var from = page;
             page = p;
             inputAfter = Time.unscaledTime + 0.15f;
+            pageShownAt = Time.unscaledTime;
             bool titleish = p == Page.Title || p == Page.Main;
             Show(titleGroup, titleish);
             Show(pressAny, p == Page.Title);

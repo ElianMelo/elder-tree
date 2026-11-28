@@ -397,6 +397,17 @@
                 },
                 {
                     "name": "",
+                    "id": "3c1e7b52-9d4a-4f86-b0e2-6a8f5d21c947",
+                    "path": "<Keyboard>/c",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Guard",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "0abd44a6-4bae-4729-b843-b12afab18f9c",
                     "path": "<Gamepad>/leftShoulder",
                     "interactions": "",

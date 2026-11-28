@@ -52,6 +52,7 @@ namespace ElderTree.InputHandling
             new Entry { label = "Special attack", kbmFixed = () => $"{Key("Modifier", false)} + {Key("Aim", false)}", padFixed = () => $"{Key("Light", true)} + {Key("Heavy", true)}" },
             new Entry { label = "Aim bow", kbm = K("Aim"), pad = P("Aim") },
             new Entry { label = "Guard", kbm = K("Guard"), pad = P("Guard") },
+            new Entry { label = "Guard (alternate)", kbm = K("Guard", 1), padFixed = () => "—" },
             new Entry { label = "Roll · hold to sprint", kbm = K("Dodge"), pad = P("Dodge") },
             new Entry { label = "Jump", kbm = K("Jump"), pad = P("Jump") },
             new Entry { label = "Drink health potion", kbm = K("UseItem"), pad = P("UseItem") },

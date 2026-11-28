@@ -311,7 +311,7 @@ namespace ElderTree.UI
                 new Hint { pad = $"{K("Light", true)} + {K("Heavy", true)}", kbm = $"{K("Modifier", false)} + {K("Aim", false)}", label = "Special attack (1 charge, from hits)" },
                 new Hint { pad = K("Aim", true), kbm = K("Aim", false), label = "Ranged: hold to aim" },
                 new Hint { pad = $"{K("Aim", true)} + {K("Heavy", true)}", kbm = $"{K("Aim", false)} + {K("Light", false)}", label = "Shoot (mana per shot)" },
-                new Hint { pad = K("Guard", true), kbm = K("Guard", false), label = "Guard" },
+                new Hint { pad = K("Guard", true), kbm = $"{K("Guard", false)} / {K("Guard", false, 1)}", label = "Guard" },
                 new Hint { pad = K("UseItem", true), kbm = K("UseItem", false), label = "Drink health potion" },
                 new Hint { pad = K("Dodge", true), kbm = K("Dodge", false), label = "Roll / backstep · hold: sprint" },
                 new Hint { pad = K("Jump", true), kbm = K("Jump", false), label = "Jump" },
