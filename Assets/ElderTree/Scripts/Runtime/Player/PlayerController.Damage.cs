@@ -27,6 +27,18 @@ namespace ElderTree.Player
         /// <summary>Dev / autopilot: hits still react but cost no HP.</summary>
         public static bool DevNoDamage;
         public float LastHurtTime { get; private set; } = -99f;
+        /// <summary>PvP: no blow lands before this time (spawn protection). Shared with the others as i-frames.</summary>
+        public float ProtectedUntil { get; set; } = -1f;
+        float wakeUpUntil = -1f;
+
+        /// <summary>Knocked off your roots: on the ground or standing back up.</summary>
+        public bool Downed => State == PlayerState.Hit && knockedDown;
+
+        /// <summary>
+        /// PvP, soulslike rules: nobody can strike a tree that can't defend itself. A fresh spawn, a tree lying on the
+        /// ground or getting up, and one just back on its feet (<see cref="Pvp.WakeUpGrace"/>) take no blows.
+        /// </summary>
+        public bool PvpUntouchable => Time.time < ProtectedUntil || (Pvp.InMatch && (Downed || Time.time < wakeUpUntil));
         public event System.Action<DamageInfo> Hurt;
         public event System.Action Died;
 
@@ -38,6 +50,7 @@ namespace ElderTree.Player
         {
             if (IsDead || Invulnerable || !isActiveAndEnabled) return false;
             if (Time.time - LastHurtTime < hurtGrace) return false;
+            if (!IsRemote && PvpUntouchable) return false;                      // PvP: a fresh spawn, or down on the ground
             // co-op: another player's tree. Its owner takes the blow (and judges their own i-frames and guard).
             if (IsRemote) { LastHurtTime = Time.time; Coop.ForwardPlayerHit(this, info); return true; }
 
@@ -141,6 +154,7 @@ namespace ElderTree.Player
             // flinch, fall like any other airborne body (the Air state lands and takes input)
             if (!motor.Grounded && stateTime > hitDuration + 1.5f && (!knockedDown || stateTime > knockdownTime + 1.5f))
             {
+                if (knockedDown) wakeUpUntil = Time.time + Pvp.WakeUpGrace;
                 knockedDown = standingUp = false;
                 EnterAir(false);
                 return;
@@ -148,6 +162,7 @@ namespace ElderTree.Player
             if (stateTime > hitDuration && motor.Grounded && (!knockedDown || standingUp))
             {
                 if (!knockedDown && (motor.LandedThisFrame || stateTime < hitDuration + 0.02f)) FXManager.Spawn(FXType.LandDust, transform.position, Quaternion.identity, 0.6f);
+                if (knockedDown) wakeUpUntil = Time.time + Pvp.WakeUpGrace;
                 knockedDown = standingUp = false;
                 ReturnToLocomotion(0.2f);
             }

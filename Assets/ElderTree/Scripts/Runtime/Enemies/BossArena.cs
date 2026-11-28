@@ -45,6 +45,7 @@ namespace ElderTree.Enemies
                 if (cine != null && cine.Playing) return "CLAIM THE MASK";
                 // co-op: once the boss falls the party goes back together, when everyone has sent StageDone
                 if (Coop.InStage && current != null && current.won) return "THE PARTY IS STILL CLAIMING THEIR MASKS";
+                if (Pvp.InMatch && !Coop.IsHost) return "ONLY THE HOST CAN END THE MATCH";
                 return null;
             }
         }
@@ -56,6 +57,7 @@ namespace ElderTree.Enemies
         {
             string want = !string.IsNullOrEmpty(SceneFlow.PendingBoss) ? SceneFlow.PendingBoss : bossName;
             SceneFlow.PendingBoss = null;
+            if (Pvp.Active) yield break;                         // PvP: the stage is only the battlefield
             if (string.IsNullOrEmpty(want) || encounter == null) yield break;
             yield return null;                                   // let the encounter register its roster
             target = encounter.Find(want);

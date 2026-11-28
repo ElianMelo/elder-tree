@@ -1,5 +1,50 @@
 # Handoff — Elder Tree soulslike slice
 
+## 00000000000000000000000000000000000. PvP: Team Fight, Free for All and Duel, in rounds or first to 10
+
+**Update (same day, your feedback):**
+- **Names**: the CO-OP and PVP pages have **YOUR NAME** and **LOBBY NAME** fields. Select a row to type, Enter or leaving the field keeps it, Esc puts the old name back. Both are saved between runs (`eldertree.online.name` / `eldertree.online.lobby`). Left empty, they fall back to your online-services name and to "‹name›'s grove/arena". You can rename yourself in the browser, a party, a lobby, or between matches, and everyone sees it at once. The host can rename a running lobby: players inside see it at once, and the browser shows it on its next refresh. Names are plain text (no `<` `>`), up to 16 characters for a player and 32 for a lobby. Code: `Net/CoopSession.Names.cs`, `Net/CoopMenu.Names.cs`; messages `LobbyName` (7), `Rename` (41), `SetLobbyName` (42).
+- **Rounds have no time limit** (as decided).
+- **First to N is selectable**: with that goal chosen, the lobby shows **KILLS TO WIN** (5 / 10 / 15 / 20 / 30, default 10). `PvpGoal.FirstTo10` was renamed `FirstToKills` (same wire value 2).
+- **No blows on a downed tree (soulslike rule)**: a player who has been knocked off their roots (a Slam-weight blow) can't be struck while lying on the ground, while standing up, or for 0.4 s after they're back on their feet (`Pvp.WakeUpGrace`). The same goes for a fresh spawn. Blows pass through like roll i-frames, so no feedback and no damage. The owner's own machine enforces it (`PlayerController.PvpUntouchable`), and it's shared as an i-frame flag so attackers' swings pass through on their side too. Ordinary flinches are not protected, so trades and follow-ups after a light or heavy hit still work, but the 0.4 s hurt grace still applies after each blow.
+
+ (below CO-OP). It works like CO-OP: host a match, join by code, or pick an open lobby from the list. PvP lobbies and co-op parties are listed separately. Inside the **match lobby**:
+- **Match settings** (only the host can change them; everyone else sees them): **Mode** (Team Fight / Free for All / Duel 1 v 1), **Goal** (Best of 3 / Best of 5 / First to 10 kills), **Arena** (Random or any stage). Change a setting with left/right or Select.
+- **Team** (Team Fight only): Grove or Thorn. A new player joins the smaller team.
+- **Ready**: each non-host player marks themselves ready. **Changing a setting clears everyone's ready mark**, so nobody ends up in a match they didn't agree to.
+- **Start Match** (host): opens once everyone else is ready and the line-up is valid (at least 2 players, exactly 2 for a Duel, both teams filled for a Team Fight). Otherwise the row says what's missing.
+
+**In the arena** there are no bosses: the stage is only the battlefield. The host keeps the score; the phases are Waiting (until everyone has loaded) → Countdown ("ROUND N", then 3-2-1; everyone frozen at their start) → Fight → Round over → … → **Results** (VICTORY / "X PREVAILS", plus a kills / deaths / score table) → everyone back to the lobby after 10 s.
+- **Rounds (Bo3 / Bo5)**: no respawns. The last tree or team standing takes the round. If you fall, you see YOU DIED and then watch a living player (teammates first). Everyone stands up healed at the next countdown, and teams swap sides each round.
+- **First to N kills** (5 / 10 / 15 / 20 / 30): you stand up 3.5 s after falling, at the start point farthest from your enemies, with 2 s of spawn protection. The first player (or team, counting all its kills) to reach the target wins.
+- **Kill credit**: the last player who struck you within 10 s gets the kill, so a fall or hazard after a blow still counts.
+- **Damage**: player blows are tuned against bosses, so in PvP they deal **80%**, and **no single hit takes more than 40% of a tree's health** (specials and blasts can't one-shot). There's no friendly fire in a Team Fight, and teammates can't be locked on to. Hits on players also charge your special. Masks work as usual.
+- **HUD**: the score is at the top centre ("GROVE 2 · 1 THORN" with a pip per player still standing, or one chip per player sorted by score). The round call is in the centre, the kill feed is at the top right, "You felled X" / "Felled by X" appears mid-screen, and "Standing up in N" / "Watching X" / "Protected" at the bottom. Nameplates use team colours. The ally panel shows only teammates.
+- **Pause**: the host gets **End Match** (everyone back to the lobby; F2 does the same). Everyone gets **Leave Match**. Boss summons and the yard reset are hidden.
+
+**How it works.** It runs on the co-op session (same FishNet + Relay transport, same `NetStage` avatars):
+- `Core/Pvp.cs` is the game-side facade: modes, goals, phases, tuning constants, and the `CanStart` rule shared by the lobby and the server. `Coop.Member` gained `team / ready / kills / deaths / roundWins / alive`.
+- `Player/PvpTarget.cs`: in PvP, each remote tree gets a trigger-capsule `Hurtbox` (layer 9), a `Targetable` and an `IDamageable`. Swings, arrows, chakram, orbs, slam waves and explosions therefore find other players exactly the way they find a boss. A landed blow is scaled and goes to the tree's owner (`TakeHit` → `HitPlayer`), and the owner judges it against their own i-frames and guard.
+- `Net/CoopSession.Pvp.cs`: the lobby (settings, teams, ready, start) and the match referee on the host's server half. Deaths are reported by the victim (`PvpDied` + last attacker). New messages: `PvpLobby/PvpMatch/PvpKill` (4–6), `PvpSetup/Ready/Team/Start` (16–19), `PvpDied` (40). Sessions carry a `mode` property (String1 index) for the browser filter.
+- `Net/PvpStage.cs`: the match on each machine. It handles starting spots (teams line up across the arena; FFA spreads around a ring; every spot is checked against the floor so nobody spawns in the sea), the countdown freeze, death reports, respawns and spectating. The arena is the stage's boss arena centre, with the grace as the axis.
+- `Net/CoopMenu.Pvp.cs` (the PvP page is a second `CoopMenu` built with `pvp: true`) + styles in `Resources/CoopMenu.uss`. `UI/HUD.Pvp.cs` + styles at the end of `UI/ElderTreeHUD.uss`.
+- Hooks: `BossArena`/`BossEncounter` stay out of PvP. `TakeHit` honours `ProtectedUntil`. The co-op party HUD and pause menu are PvP-aware.
+
+**Tested** with two development builds through Relay (`CoopAutoTest.Pvp.cs`). In each test, both players struck each other through `PvpTarget`, the same path a weapon takes:
+- **Duel, Best of 3** on Bleached Atoll: the host won 2–0, kills were credited, both players were revived and placed for round 2, the results screen appeared, and both returned to the lobby.
+- **Duel, First to 10**, right after it: the rules change cleared the joiner's ready mark and the joiner re-readied. Respawns worked; the host won 10–5; both returned to the lobby.
+- No exceptions in either log. Starts on the dock were about 10 m apart, facing each other.
+- **Team Fight** (Drowned Garrison), Best of 3 then First to 10: team wins 2–0, then 10–5 on team kills; the GROVE · THORN score and the team-coloured calls showed correctly.
+
+Command line: `ElderTree.exe -pvpTest host -coopProfile p1 -coopPlayers 2 -coopStage N -pvpMode 0|1|2 -pvpGoal 0|1|2 -coopShots <dir>` and `ElderTree.exe -pvpTest join -coopProfile p2 -coopShots <dir>`.
+
+**Known limits / open questions**
+- Other players' projectiles still aren't drawn in flight (inherited from co-op). You see the impact and hear it, but not the arrow, chakram or orb on its way. In PvP this matters more than in co-op: it's the first thing worth adding.
+- Hits are judged with the attacker's view of the victim (the victim's i-frames arrive by network), so at high ping a dodge can look late.
+- The Druid form's grab and boss-only mechanics don't apply to players.
+- Not tested with real hands on a controller yet (the tests strike through code), nor with 3–4 players. Free for All and the 4-player team split are untested.
+- Questions: are 80% damage and the 40% per-hit cap right? Should masks be allowed, or should there be a "no masks" rule? (Answered: no round time limit; First to N is selectable; downed players can't be struck.)
+
 ## 0000000000000000000000000000000000. Mask pickups: the right mask, a bigger drop, and nobody leaves without it
 
 **The bug.** Every boss dropped a pickup showing the **Crocodile** mask: `MaskPickup.prefab` had `CrocMask.fbx` baked in. The prefab now has an empty `Model/Mesh` slot and `MaskPickup.Setup` puts the dropped mask's own `MaskData.maskModel` there.

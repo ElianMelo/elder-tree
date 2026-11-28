@@ -45,6 +45,12 @@ namespace ElderTree
             public bool dead;
             /// <summary>The tree standing in for this player in the current stage (the local player for yourself).</summary>
             public PlayerController avatar;
+            // PvP (see Pvp): the lobby's team and ready mark, and the match tallies as the host last told them
+            public int team;
+            public bool ready;
+            public int kills, deaths, roundWins;
+            /// <summary>PvP rounds: still standing this round.</summary>
+            public bool alive = true;
         }
 
         public static Member Local

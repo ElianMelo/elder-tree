@@ -23,7 +23,7 @@ namespace ElderTree.Net
     /// vote. Progress goes to the log as "[CoopTest]"; with <c>-coopShots</c>, screenshots are saved along the way.
     /// <c>-coopProfile</c> gives each instance its own anonymous sign-in. Add <c>-coopUdp</c> to skip DTLS.
     /// </summary>
-    public class CoopAutoTest : MonoBehaviour
+    public partial class CoopAutoTest : MonoBehaviour
     {
         string role, shots;
         int players = 2, stage = 1, shotN;
@@ -32,7 +32,7 @@ namespace ElderTree.Net
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
-            if (Arg("-coopTest") == null) return;
+            if (Arg("-coopTest") == null && Arg("-pvpTest") == null) return;
             var go = new GameObject("Coop Auto Test");
             DontDestroyOnLoad(go);
             go.AddComponent<CoopAutoTest>();
@@ -58,10 +58,17 @@ namespace ElderTree.Net
 
         IEnumerator Start()
         {
-            role = Arg("-coopTest");
+            role = Arg("-coopTest") ?? Arg("-pvpTest");
             shots = Arg("-coopShots");
             int.TryParse(Arg("-coopPlayers") ?? "2", out players);
             int.TryParse(Arg("-coopStage") ?? "1", out stage);
+            if (Arg("-pvpTest") != null)
+            {
+                Application.runInBackground = true;
+                yield return new WaitForSeconds(2f);
+                yield return PvpRun();
+                yield break;
+            }
             Log($"role={role} players={players} stage={stage} udp={CoopSession.UseUdpRelay}");
             Application.runInBackground = true;
             yield return new WaitForSeconds(2f);

@@ -33,21 +33,27 @@ namespace ElderTree.Net
             switch ((Msg)p.kind)
             {
                 case Msg.Hello: ServerHello(conn, r.Str()); return;
+                case Msg.Rename: ServerRename(from, r.Str()); return;
+                case Msg.SetLobbyName: ServerSetLobbyName(from, r.Str()); return;
                 case Msg.StartVote:
                     if (from == HostConnId && svPhase == Phase.Lobby) ServerSetPhase(Phase.Vote);
                     return;
                 case Msg.BackToVote:
+                    // PvP: the host ends the match, everyone back to the lobby
+                    if (svPvp) { if (from == HostConnId && svPhase == Phase.Stage) ServerSetPhase(Phase.Lobby); return; }
                     // not while the party is claiming the spoils: some are done, others still have a mask to pick up
                     if (from == HostConnId && svPhase == Phase.Stage && (done.Count == 0 || ServerAllDone)) ServerSetPhase(Phase.Vote);
                     return;
                 case Msg.Vote: ServerVote(from, r.Byte()); return;
                 case Msg.Loaded: loaded.Add(from); return;
                 case Msg.Done:
+                    if (svPvp) return;
                     done.Add(from);
                     if (svFirstDoneAt < 0f) svFirstDoneAt = Time.realtimeSinceStartup;
                     ServerCheckDone();
                     return;
             }
+            if (ServerPvpPacket(from, (Msg)p.kind, ref r)) return;
             // gameplay: relay to the other players (or the one it is for)
             p.from = from;
             if (p.to >= 0)
@@ -67,8 +73,8 @@ namespace ElderTree.Net
             }
             int slot = 0;
             while (roster.Exists(e => e.slot == slot)) slot++;
-            if (string.IsNullOrWhiteSpace(name)) name = "Tree";
-            if (name.Length > 24) name = name.Substring(0, 24);
+            name = CleanName(name, MaxNameLength);
+            if (name.Length == 0) name = "Tree";
             roster.Add(new RosterEntry { id = conn.ClientId, slot = slot, name = name });
             ServerBroadcastRoster();
             // tell the newcomer where the party is
@@ -77,6 +83,8 @@ namespace ElderTree.Net
             w.Byte(svStage < 0 ? (byte)255 : (byte)svStage);
             nm.ServerManager.Broadcast(conn, Packet(Msg.Phase, w.ToArray()), false, Channel.Reliable);
             if (svPhase == Phase.Vote) ServerBroadcastVote();
+            ServerBroadcastLobbyName(conn);
+            ServerPvpJoined(conn.ClientId);
         }
 
         static CoopPacket Packet(Msg kind, byte[] data) => new CoopPacket { kind = (byte)kind, from = -1, to = -1, data = data };
@@ -115,6 +123,7 @@ namespace ElderTree.Net
             w.Byte(stage < 0 ? (byte)255 : (byte)stage);
             nm.ServerManager.Broadcast(Packet(Msg.Phase, w.ToArray()), false, Channel.Reliable);
             if (ph == Phase.Vote) ServerBroadcastVote();
+            ServerPvpPhase(ph);
         }
 
         async void LockSession(bool locked)
@@ -194,7 +203,7 @@ namespace ElderTree.Net
 
         void ServerCheckDone()
         {
-            if (svPhase != Phase.Stage || !ServerAllDone) return;
+            if (svPvp || svPhase != Phase.Stage || !ServerAllDone) return;
             if (roster.Count > 0) ServerSetPhase(Phase.Vote);
         }
 
@@ -225,6 +234,7 @@ namespace ElderTree.Net
                     if (svPick >= 0 && now - svPickAt > 2.2f) ServerSetPhase(Phase.Stage, svPick);
                     break;
                 case Phase.Stage:
+                    if (svPvp) { ServerPvpTick(now); break; }
                     // someone is slow to come back from the spoils: don't hold the party forever
                     if (svFirstDoneAt > 0f && now - svFirstDoneAt > 120f) ServerSetPhase(Phase.Vote);
                     break;

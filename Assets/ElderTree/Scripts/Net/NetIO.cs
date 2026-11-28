@@ -44,6 +44,20 @@ namespace ElderTree.Net
         Fx = 28,             // a particle effect went off (unreliable)
         Sfx = 29,            // a sound played (unreliable)
         Blast = 30,          // host: an explosion (each player shakes their own camera)
+        // PvP: server -> everyone
+        PvpLobby = 4,        // the match settings, each player's team and ready mark
+        PvpMatch = 5,        // the match phase, round, clock, winner, and everyone's tallies
+        PvpKill = 6,         // a tree fell: killer, victim (the kill feed)
+        // PvP: peer -> server
+        PvpSetup = 16,       // host: mode, goal, arena
+        PvpReady = 17,       // I am ready / not ready
+        PvpTeam = 18,        // I join team N
+        PvpStart = 19,       // host: begin the match
+        PvpDied = 40,        // my tree fell (and who struck it last)
+        // names
+        LobbyName = 7,       // server -> everyone: the lobby was renamed
+        Rename = 41,         // peer -> server: my new name
+        SetLobbyName = 42,   // host -> server: the lobby's new name
     }
 
     public enum BossEv : byte { Spawn = 1, Felled = 2, EndFight = 3, Wipe = 4, Damaged = 5 }

@@ -21,18 +21,25 @@ namespace ElderTree.Net
     /// </list>
     /// Styles: LevelSelect.uss (shared rows, info, card) + Resources/CoopMenu.uss.
     /// </summary>
-    public class CoopMenu : ICoopMenu
+    public partial class CoopMenu : ICoopMenu
     {
-        enum View { Browser, Party, Vote }
+        enum View { Browser, Party, Vote, Lobby }
 
         class Row
         {
             public VisualElement el, chips;
-            public Label name, sub;
+            public Label name, sub, value;
             public Action act;
-            public int stage = -1;          // vote rows: stage index or VoteRandom
+            /// <summary>Settings rows: left / right (and Select) step through the choices.</summary>
+            public Action<int> cycle;
+            public int stage = -1;          // vote rows: stage index or VoteRandom; PvP arena row: the arena
             public bool header;
         }
+
+        /// <summary>The PvP flavour of the page (the main menu's PVP entry): it hosts and lists PvP lobbies.</summary>
+        readonly bool pvp;
+        /// <summary>The page last opened: it alone plays the travel card when the party sets out.</summary>
+        static CoopMenu current;
 
         public bool IsOpen { get; private set; }
         public event Action BackRequested;
@@ -82,9 +89,10 @@ namespace ElderTree.Net
             e.style.backgroundSize = new BackgroundSize(new Length(100, LengthUnit.Percent), new Length(100, LengthUnit.Percent));
         }
 
-        public CoopMenu(VisualElement parent, MonoBehaviour host, StageCatalog catalog)
+        public CoopMenu(VisualElement parent, MonoBehaviour host, StageCatalog catalog, bool pvp = false)
         {
             this.host = host;
+            this.pvp = pvp;
             stages = catalog != null ? catalog.stages : new List<StageCatalog.Stage>();
 
             root = El("ls-root co-root ls-off", parent);
@@ -106,8 +114,8 @@ namespace ElderTree.Net
             back.pickingMode = PickingMode.Position;
             back.RegisterCallback<ClickEvent>(_ => { if (IsOpen && !travelling) Back(); });
             var titles = El("ls-titles", head);
-            kicker = Lbl("FIGHT TOGETHER", "ls-kicker", titles);
-            title = Lbl("CO-OP", "ls-title", titles, true);
+            kicker = Lbl(pvp ? "FIGHT EACH OTHER" : "FIGHT TOGETHER", "ls-kicker", titles);
+            title = Lbl(pvp ? "PVP" : "CO-OP", "ls-title", titles, true);
             timerLbl = Lbl("", "co-timer", head, true);
             El("ls-rule", page).style.backgroundImage = MenuTextures.Line;
 
@@ -125,6 +133,7 @@ namespace ElderTree.Net
             }, TrickleDown.TrickleDown);
             codeField.RegisterValueChangedCallback(e => { var up = (e.newValue ?? "").ToUpperInvariant(); if (up != e.newValue) codeField.SetValueWithoutNotify(up); });
 
+            BuildNameFields();
             statusLbl = Lbl("", "co-status", page);
 
             info = El("ls-info", root);
@@ -186,6 +195,7 @@ namespace ElderTree.Net
         {
             Hook();
             IsOpen = true;
+            current = this;
             inputAfter = Time.unscaledTime + 0.15f;
             root.style.display = DisplayStyle.Flex;
             root.schedule.Execute(() => { if (IsOpen) root.RemoveFromClassList("ls-off"); }).StartingIn(20);
@@ -198,7 +208,7 @@ namespace ElderTree.Net
         {
             if (!IsOpen) return;
             IsOpen = false;
-            codeField.Blur();
+            BlurFields();
             root.AddToClassList("ls-off");
             root.schedule.Execute(() => { if (!IsOpen) root.style.display = DisplayStyle.None; }).StartingIn(280);
         }
@@ -214,7 +224,7 @@ namespace ElderTree.Net
         async void Browse()
         {
             browsedAt = Time.unscaledTime;
-            found = await S.Browse();
+            found = await S.Browse(pvp);
             dirty = true;
         }
 
@@ -225,6 +235,7 @@ namespace ElderTree.Net
             {
                 var s = CoopSession.Instance;
                 if (s == null || !Coop.Active) return View.Browser;
+                if (Pvp.Active) return View.Lobby;
                 return s.CurrentPhase == CoopSession.Phase.Vote || s.CurrentPhase == CoopSession.Phase.Stage ? View.Vote : View.Party;
             }
         }
@@ -244,6 +255,7 @@ namespace ElderTree.Net
                 case View.Browser: BuildBrowser(s); break;
                 case View.Party: BuildParty(s); break;
                 case View.Vote: BuildVote(s); break;
+                case View.Lobby: BuildLobby(s); break;
             }
             index = Mathf.Clamp(index, 0, Mathf.Max(0, rows.Count - 1));
             if (rows.Count > 0 && rows[index].header) index = Next(index, 1);
@@ -278,6 +290,7 @@ namespace ElderTree.Net
 
         void BuildBrowser(CoopSession s)
         {
+            if (pvp) { BuildPvpBrowser(s); return; }
             kicker.text = "FIGHT TOGETHER";
             title.text = "CO-OP";
             codeLbl.style.display = DisplayStyle.None;
@@ -285,6 +298,7 @@ namespace ElderTree.Net
             AddRow("HOST A PARTY", "Up to four players. Share your code, or wait for others to find you.", () => S.Host());
             var join = AddRow("JOIN BY CODE", "Type the code your host shares, then press Enter.", FocusCode, "co-row--code");
             join.el.Add(codeField);
+            AddNameRows(true);
             AddRow("REFRESH", "Look again for open parties.", Browse);
             AddHeader(found.Count == 0 ? "NO OPEN PARTIES FOUND" : "OPEN PARTIES");
             foreach (var f in found)
@@ -307,6 +321,7 @@ namespace ElderTree.Net
             BuildMembers();
             if (s.IsHost) AddRow("BEGIN THE VOTE", "Everyone moves to the stage vote. Others can still join until you set out.", () => S.StartVote());
             else AddRow("WAITING FOR THE HOST", "The host begins the vote when the party is ready.", null, "co-row--idle");
+            AddNameRows(s.IsHost);
             AddRow("LEAVE PARTY", s.IsHost ? "Close the party for everyone." : "Return to the main menu alone.", LeaveAct);
             ShowInfo(null, "PARTY OF " + Coop.Party.Count, "Gather", "",
                 $"Share the code {s.Code} with your friends, or they can find this party in the list. Up to {CoopSession.MaxPlayers} players.");
@@ -314,6 +329,7 @@ namespace ElderTree.Net
 
         void BuildMembers()
         {
+            if (Pvp.Active) { BuildPvpMembers(); return; }
             foreach (var m in Coop.Party)
             {
                 var row = El("co-member", partyBox);
@@ -425,6 +441,7 @@ namespace ElderTree.Net
             }
             else if (view == View.Vote && r.stage == CoopSession.VoteRandom)
                 ShowInfo(null, "FATE DECIDES", "Random", "", "If Random carries the vote, the party is sent to a boss's domain drawn by lot.");
+            else if (view == View.Lobby) ShowLobbyInfo(r);
             if (sound) AudioManager.Play2D(Sfx.UIMove, 0.5f);
         }
 
@@ -445,7 +462,8 @@ namespace ElderTree.Net
         void Activate()
         {
             var r = rows[index];
-            if (r.header || r.act == null) return;
+            if (r.header) return;
+            if (r.act == null) { if (r.cycle != null) Cycle(r, 1); return; }      // a setting: Select steps it on
             AudioManager.Play2D(Sfx.UISelect, 0.8f);
             r.act();
         }
@@ -477,7 +495,7 @@ namespace ElderTree.Net
             LevelSelectView.Drift(bgBack, t - backBorn);
             if (!IsOpen) return;
             // while a code is being typed nothing may rebuild the list under the field
-            bool typing = codeField.focusController != null && codeField.focusController.focusedElement == codeField;
+            bool typing = Typing;
             if ((dirty || CurrentView != view) && !typing) Rebuild();
             RefreshStatus();
             if (view == View.Vote) TickVoteClock();
@@ -488,6 +506,7 @@ namespace ElderTree.Net
             if (t < inputAfter) { input.ConsumeNavigate(); return; }
             var nav = input.ConsumeNavigate();
             if (nav.y != 0 && rows.Count > 0) Select(Next(index, -nav.y), true);
+            else if (nav.x != 0 && rows.Count > 0 && rows[index].cycle != null) Cycle(rows[index], nav.x > 0 ? 1 : -1);
             if (input.SubmitPressed && rows.Count > 0) Activate();
             else if (input.CancelPressed)
             {
@@ -513,6 +532,7 @@ namespace ElderTree.Net
             if (travelling) return "";
             return view switch
             {
+                View.Lobby => $"{nav}  Choose      {(pad ? "D-Pad ← →" : "← →")}  Change      {ok}  Select      {back}  Leave",
                 View.Vote => $"{nav}  Choose      {ok}  Vote / Take back      {back}  {(MyVote != CoopSession.VoteNone ? "Take back vote" : "Leave")}",
                 View.Party => $"{nav}  Choose      {ok}  Select",
                 _ => $"{nav}  Choose      {ok}  Select      {back}  Back",
@@ -524,6 +544,7 @@ namespace ElderTree.Net
         {
             if (!Alive) { Detach(); return; }
             if (travelling) return;
+            if (current != null && current != this && current.Alive) return;     // the other page (co-op / PvP) plays it
             host.StartCoroutine(TravelRoutine(s));
         }
 
@@ -532,7 +553,8 @@ namespace ElderTree.Net
             travelling = true;
             if (!IsOpen) Open();
             cardTitle.text = s.region.ToUpperInvariant();
-            cardSub.text = Coop.Party.Count > 1 ? $"A party of {Coop.Party.Count}" : (!s.HasBoss ? "Training grounds" : s.epithet);
+            cardSub.text = Pvp.Active ? $"{Pvp.ModeName(Pvp.Mode)}  ·  {Pvp.GoalName(Pvp.Goal)}"
+                : Coop.Party.Count > 1 ? $"A party of {Coop.Party.Count}" : (!s.HasBoss ? "Training grounds" : s.epithet);
             ShowVista(s.vista);
             yield return Ease.Tween(0.7f, k => fade.style.opacity = k, Ease.InOutSine);
             AudioManager.Play2D(Sfx.Title, 0.7f);

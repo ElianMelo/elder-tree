@@ -421,7 +421,7 @@ namespace ElderTree.Player
             stats.GainSpecialCharge(IsHeavy(a) ? stats.chargePerHeavyHit : stats.chargePerLightHit);
         }
 
-        static bool ChargesSpecial(IDamageable target) => target is Enemies.BossBase || target is Enemies.TrainingDummy;
+        static bool ChargesSpecial(IDamageable target) => target is Enemies.BossBase || target is Enemies.TrainingDummy || target is PvpTarget;
 
         /// <summary>The druid's light / heavy are spells: a Vine Seeker landing on an enemy fills the charge too.</summary>
         void OnVineSeekerHit(VineSeeker v, IDamageable target, DamageInfo info)

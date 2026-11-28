@@ -27,7 +27,7 @@ namespace ElderTree.UI
         [Tooltip("Seconds each vista holds behind the title before the next one fades in.")]
         public float vistaHold = 11f;
 
-        enum Page { Title, Main, Levels, Coop, Options, Settings, Reset }
+        enum Page { Title, Main, Levels, Coop, Options, Settings, Reset, Pvp }
 
         class Item
         {
@@ -59,8 +59,15 @@ namespace ElderTree.UI
         StageCatalog catalog;
         List<StageCatalog.Stage> stages = new();
         LevelSelectView levels;
-        ICoopMenu coop;
-        Item coopItem;
+        ICoopMenu coop, pvpMenu;
+        Item coopItem, pvpItem;
+
+        /// <summary>The online page for the session that is running (a PvP lobby or a co-op party), or the one asked for.</summary>
+        Page OnlinePage(Page asked)
+        {
+            if (Coop.Active) return Pvp.Active && pvpMenu != null ? Page.Pvp : coop != null ? Page.Coop : asked;
+            return asked;
+        }
 
         OptionList optionsList, settingsList, resetList;
         readonly List<Label> settingsTabs = new();
@@ -103,11 +110,11 @@ namespace ElderTree.UI
             RefreshProgress();
             NextVista(true);
             // back from a co-op stage (or the session is still running): straight to the party
-            if (Coop.Active && coop != null)
+            if (Coop.Active && (coop != null || pvpMenu != null))
             {
                 SceneFlow.OpenLevelSelect = false;
                 GoTo(Page.Main, false);
-                GoTo(Page.Coop, false);
+                GoTo(OnlinePage(Page.Coop), false);
             }
             // back from a stage (a victory, or the level select asked for): straight to the stage list
             else if (SceneFlow.OpenLevelSelect)
@@ -210,6 +217,10 @@ namespace ElderTree.UI
             if (coop != null) coop.BackRequested += () => GoTo(Page.Main);
             coopItem.visible = coop != null;
             coopItem.el.style.display = coop != null ? DisplayStyle.Flex : DisplayStyle.None;
+            pvpMenu = CoopMenuHook.CreatePvp?.Invoke(root, this, catalog);
+            if (pvpMenu != null) pvpMenu.BackRequested += () => GoTo(Page.Main);
+            pvpItem.visible = pvpMenu != null;
+            pvpItem.el.style.display = pvpMenu != null ? DisplayStyle.Flex : DisplayStyle.None;
             BuildModal();
 
             toast = Lbl("", "mm-toast mm-off", root);
@@ -241,8 +252,10 @@ namespace ElderTree.UI
             mainCol = El("mm-main mm-fadeable", root);
             AddItem("CONTINUE", ContinueHelp(), Continue);
             AddItem("LEVEL SELECT", "Travel to any stage: the training grounds, or the domain of a boss.", () => GoTo(Page.Levels));
-            AddItem("CO-OP", "Fight alongside up to three other players online: host a party or join one, then vote on where to go.", () => GoTo(Page.Coop));
+            AddItem("CO-OP", "Fight alongside up to three other players online: host a party or join one, then vote on where to go.", () => GoTo(OnlinePage(Page.Coop)));
             coopItem = items[items.Count - 1];
+            AddItem("PVP", "Fight other players online: Team Fight, Free for All or a Duel, in rounds or first to ten kills.", () => GoTo(OnlinePage(Page.Pvp)));
+            pvpItem = items[items.Count - 1];
             AddItem("OPTIONS", "Boss introductions, control hints, camera shake and the camera.", () => GoTo(Page.Options));
             AddItem("SETTINGS", "Graphics, display, audio and controls.", () => GoTo(Page.Settings));
             AddItem("RESET", "Reset boss progress, masks or introductions, or restore the default settings and controls.", () => GoTo(Page.Reset));
@@ -479,6 +492,11 @@ namespace ElderTree.UI
                 coopItem.visible = coop != null;
                 coopItem.el.style.display = coopItem.visible ? DisplayStyle.Flex : DisplayStyle.None;
             }
+            if (pvpItem != null)
+            {
+                pvpItem.visible = pvpMenu != null;
+                pvpItem.el.style.display = pvpItem.visible ? DisplayStyle.Flex : DisplayStyle.None;
+            }
             if (!items[itemIndex].visible) itemIndex = NextVisible(itemIndex, 1);
             SelectItem(itemIndex, false);
 
@@ -529,6 +547,8 @@ namespace ElderTree.UI
             else if (from == Page.Levels) levels.Close();
             if (p == Page.Coop) coop?.Open();
             else if (from == Page.Coop) coop?.Close();
+            if (p == Page.Pvp) pvpMenu?.Open();
+            else if (from == Page.Pvp) pvpMenu?.Close();
             switch (p)
             {
                 case Page.Options:
@@ -554,9 +574,19 @@ namespace ElderTree.UI
         /// <summary>Show the CO-OP page (from anywhere in the menu).</summary>
         public void OpenCoop()
         {
-            if (coop == null || page == Page.Coop) return;
+            var want = OnlinePage(Page.Coop);
+            if ((want == Page.Coop ? coop : pvpMenu) == null || page == want) return;
             if (page == Page.Title) GoTo(Page.Main, false);
-            GoTo(Page.Coop, false);
+            GoTo(want, false);
+        }
+
+        /// <summary>Show the PVP page (from anywhere in the menu).</summary>
+        public void OpenPvp()
+        {
+            var want = OnlinePage(Page.Pvp);
+            if ((want == Page.Coop ? coop : pvpMenu) == null || page == want) return;
+            if (page == Page.Title) GoTo(Page.Main, false);
+            GoTo(want, false);
         }
 
         void Back()
@@ -599,6 +629,10 @@ namespace ElderTree.UI
                 case Page.Coop:
                     keys = coop != null ? coop.Keys(pad) : "";
                     help = coop != null ? coop.Help : "";
+                    break;
+                case Page.Pvp:
+                    keys = pvpMenu != null ? pvpMenu.Keys(pad) : "";
+                    help = pvpMenu != null ? pvpMenu.Help : "";
                     break;
             }
             if (tabPrev != null) { tabPrev.text = pad ? "LB" : "Q"; tabNext.text = pad ? "RB" : "E"; }
@@ -729,6 +763,11 @@ namespace ElderTree.UI
                 coop.Tick(page == Page.Coop && !ModalOpen && !locked && t >= inputAfter ? input : null);
                 if (page == Page.Coop && footKeys != null) { footKeys.text = coop.Keys(Pad); footHelp.text = coop.Help; }
             }
+            if (pvpMenu != null)
+            {
+                pvpMenu.Tick(page == Page.Pvp && !ModalOpen && !locked && t >= inputAfter ? input : null);
+                if (page == Page.Pvp && footKeys != null) { footKeys.text = pvpMenu.Keys(Pad); footHelp.text = pvpMenu.Help; }
+            }
             if (emblem != null) emblem.Spin(dt);
             if (page == Page.Title) pressAny.style.opacity = 0.45f + 0.55f * (0.5f + 0.5f * Mathf.Sin(t * 2.2f));
             else pressAny.style.opacity = StyleKeyword.Null;
@@ -758,6 +797,7 @@ namespace ElderTree.UI
                     break;
                 case Page.Reset: TickList(resetList); break;
                 case Page.Coop: break;               // the co-op page reads its own input (Tick above)
+                case Page.Pvp: break;                // so does the PvP page
             }
         }
 

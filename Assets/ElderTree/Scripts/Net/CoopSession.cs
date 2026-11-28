@@ -50,10 +50,8 @@ namespace ElderTree.Net
         public bool Connected => session != null && nm != null && nm.ClientManager.Started && LocalId >= 0;
         public bool IsHost => session != null && session.IsHost;
         public string Code => session?.Code ?? "";
-        public string SessionName => session?.Name ?? "";
         public Phase CurrentPhase { get; private set; }
         public int LocalId => nm != null && nm.ClientManager.Connection != null ? nm.ClientManager.Connection.ClientId : -1;
-        public string PlayerName { get; private set; } = "Tree";
         /// <summary>Raised whenever anything the menu shows changed (roster, phase, votes, errors).</summary>
         public event Action Changed;
 
@@ -83,6 +81,7 @@ namespace ElderTree.Net
         static void Register()
         {
             UI.CoopMenuHook.Create = (root, host, cat) => new CoopMenu(root, host, cat);
+            UI.CoopMenuHook.CreatePvp = (root, host, cat) => new CoopMenu(root, host, cat, pvp: true);
         }
 
         /// <summary>The session manager (made on first use; lives across scenes).</summary>
@@ -201,7 +200,7 @@ namespace ElderTree.Net
                 try
                 {
                     var n = await AuthenticationService.Instance.GetPlayerNameAsync();
-                    if (!string.IsNullOrEmpty(n)) PlayerName = n.Split('#')[0];
+                    if (!string.IsNullOrEmpty(n)) serviceName = CleanName(n.Split('#')[0], MaxNameLength);
                 }
                 catch (Exception) { /* a name is nice to have */ }
                 return true;
@@ -226,7 +225,8 @@ namespace ElderTree.Net
         }
 
         // ================================================================== create / join / browse / leave
-        public async void Host()
+        /// <summary>Open a party: a co-op party, or (<paramref name="pvp"/>) a PvP match lobby.</summary>
+        public async void Host(bool pvp = false)
         {
             if (Working != Busy.None || session != null) return;
             Error = null;
@@ -238,10 +238,16 @@ namespace ElderTree.Net
                 var options = new SessionOptions
                 {
                     MaxPlayers = MaxPlayers,
-                    Name = $"{PlayerName}'s grove",
-                    Type = SessionType,
+                    Name = LobbyNameFor(pvp),
+                    Type = pvp ? PvpSessionType : SessionType,
                     IsPrivate = false,
+                    SessionProperties = new Dictionary<string, SessionProperty>
+                    {
+                        [ModeKey] = new SessionProperty(pvp ? ModePvp : ModeCoop, VisibilityPropertyOptions.Public, PropertyIndex.String1),
+                    },
                 }.WithRelayNetwork().WithNetworkOptions(RelayOptions).WithNetworkHandler(handler);
+                svPvp = pvp;
+                Pvp.Active = pvp;
                 session = await MultiplayerService.Instance.CreateSessionAsync(options);
                 Hook(session);
                 Working = Busy.None;
@@ -251,6 +257,8 @@ namespace ElderTree.Net
             {
                 await StopNetwork();
                 session = null;
+                svPvp = false;
+                Pvp.Active = false;
                 Fail("Could not host a party. " + Short(e));
             }
         }
@@ -276,6 +284,8 @@ namespace ElderTree.Net
             try
             {
                 session = await join();
+                // a PvP lobby says so in its properties (the host's lobby message confirms it a moment later)
+                Pvp.Active = session.Properties != null && session.Properties.TryGetValue(ModeKey, out var mode) && mode.Value == ModePvp;
                 Hook(session);
                 Working = Busy.None;
                 Notify();
@@ -291,7 +301,8 @@ namespace ElderTree.Net
         /// <summary>The open parties are being listed (in the background: hosting and joining never wait on it).</summary>
         public bool Browsing { get; private set; }
 
-        public async Task<IList<ISessionInfo>> Browse()
+        /// <summary>List the open co-op parties, or (<paramref name="pvp"/>) the open PvP lobbies.</summary>
+        public async Task<IList<ISessionInfo>> Browse(bool pvp = false)
         {
             if (Browsing || session != null) return Array.Empty<ISessionInfo>();
             Browsing = true;
@@ -302,6 +313,7 @@ namespace ElderTree.Net
                 var q = new QuerySessionsOptions { Count = 20 };
                 q.FilterOptions.Add(new FilterOption(FilterField.AvailableSlots, "0", FilterOperation.Greater));
                 q.FilterOptions.Add(new FilterOption(FilterField.IsLocked, "false", FilterOperation.Equal));
+                q.FilterOptions.Add(new FilterOption(FilterField.StringIndex1, ModePvp, pvp ? FilterOperation.Equal : FilterOperation.NotEqual));
                 q.SortOptions.Add(new SortOption(SortOrder.Descending, SortField.CreationTime));
                 var res = await MultiplayerService.Instance.QuerySessionsAsync(q);
                 return res.Sessions;
@@ -378,6 +390,9 @@ namespace ElderTree.Net
             svPhase = Phase.Lobby;
             svStage = svPick = -1;
             svDeadline = svFirstDoneAt = -1f;
+            ResetPvpServer();
+            Pvp.ResetAll();
+            lobbyName = svLobbyName = null;
         }
 
         // ================================================================== connection events
@@ -406,6 +421,7 @@ namespace ElderTree.Net
                 ServerBroadcastRoster();
                 if (svPhase == Phase.Vote) { ServerEvaluateVote(false); ServerBroadcastVote(); }
                 if (svPhase == Phase.Stage) ServerCheckDone();
+                ServerPvpLeft(conn.ClientId);
             }
         }
 
@@ -429,6 +445,10 @@ namespace ElderTree.Net
                 case Msg.Roster: ReadRoster(ref r); break;
                 case Msg.Phase: ReadPhase(ref r); break;
                 case Msg.VoteState: ReadVote(ref r); break;
+                case Msg.PvpLobby: ReadPvpLobby(ref r); break;
+                case Msg.PvpMatch: ReadPvpMatch(ref r); break;
+                case Msg.PvpKill: ReadPvpKill(ref r); break;
+                case Msg.LobbyName: ReadLobbyName(ref r); break;
                 default:
                     if (p.from == LocalId && p.from >= 0) return;          // never our own echo
                     NetStage.Instance?.Receive((Msg)p.kind, p.from, ref r);
@@ -472,6 +492,12 @@ namespace ElderTree.Net
             {
                 case Phase.Lobby:
                     Votes.Clear(); voteDeadline = -1f; VotePick = -1;
+                    if (prev == Phase.Stage || (Coop.InStage && SceneManager.GetActiveScene().name != SceneFlow.MainMenu))
+                    {
+                        // PvP: the match is over (or the host ended it): everyone back to the lobby together
+                        Coop.InStage = false;
+                        SceneFlow.Load(SceneFlow.MainMenu);
+                    }
                     break;
                 case Phase.Vote:
                     Votes.Clear(); voteDeadline = -1f; VotePick = -1;
@@ -484,6 +510,7 @@ namespace ElderTree.Net
                     break;
                 case Phase.Stage:
                     StageIndex = stage;
+                    if (Pvp.Active) Pvp.ResetMatch();
                     if (stage >= 0 && stage < Stages.Count) StartCoroutine(GoToStage(Stages[stage]));
                     break;
             }
@@ -546,6 +573,7 @@ namespace ElderTree.Net
             {
                 var go = new GameObject("Coop Stage");
                 go.AddComponent<NetStage>().Init(this);
+                if (Pvp.Active) go.AddComponent<PvpStage>().Init(this);
             }
         }
 

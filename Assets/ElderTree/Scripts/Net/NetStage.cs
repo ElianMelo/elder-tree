@@ -150,6 +150,8 @@ namespace ElderTree.Net
                 }
                 m.avatar = r.pc;
                 r.pc.name = "Coop Tree (" + m.name + ")";
+                var tg = r.pc.GetComponent<Combat.Targetable>();
+                if (tg != null) tg.displayName = m.name;        // a rename mid-match
             }
             var gone = new List<int>();
             foreach (var kv in remotes) if (!keep.Contains(kv.Key)) gone.Add(kv.Key);
@@ -190,6 +192,8 @@ namespace ElderTree.Net
             Destroy(holder);
             var pc = go.GetComponent<PlayerController>();
             pc.NetId = m.id;
+            // PvP: your weapons can find this tree (a hurtbox and a lock-on target; teammates stay untouchable)
+            if (Pvp.Active) PvpTarget.Attach(pc, m.name);
             return pc;
         }
 
@@ -581,10 +585,18 @@ namespace ElderTree.Net
             root.GetChild(child).GetComponent<IDamageable>()?.ReceiveHit(info);
         }
 
-        void ReadHitPlayer(ref NetReader r)
+        void ReadHitPlayer(int from, ref NetReader r)
         {
-            var info = ReadHit(ref r, null);
-            if (local != null) local.TakeHit(info);
+            var info = ReadHit(ref r, AvatarOf(from));
+            if (local == null) return;
+            if (Pvp.Active)
+            {
+                // PvP: a player struck you; the blow counts only while the round is being fought, and they get the
+                // kill if it (or a fall soon after) takes your tree down
+                if (!Pvp.DamageOpen) return;
+                PvpStage.Instance?.NoteHit(from);
+            }
+            local.TakeHit(info);
         }
 
         // ================================================================== effects
@@ -666,7 +678,7 @@ namespace ElderTree.Net
                 case Msg.BossEvent: if (!Coop.IsHost) ReadBossEvent(ref r); break;
                 case Msg.HitBoss: ReadHitBoss(from, ref r); break;
                 case Msg.HitHazard: ReadHitHazard(from, ref r); break;
-                case Msg.HitPlayer: ReadHitPlayer(ref r); break;
+                case Msg.HitPlayer: ReadHitPlayer(from, ref r); break;
                 case Msg.Fx: PlayFx(ref r); break;
                 case Msg.Sfx: PlaySfx(ref r); break;
                 case Msg.Blast: ShakeForBlast(ref r); break;

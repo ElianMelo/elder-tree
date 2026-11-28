@@ -33,7 +33,7 @@ namespace ElderTree.UI
             bool on = Coop.InStage;
             partyRoot.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
             plateLayer.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
-            huntLabel.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+            huntLabel.style.display = on && !Pvp.Active ? DisplayStyle.Flex : DisplayStyle.None;
             if (!on) return;
             TickPartyPanel();
             TickPlates();
@@ -44,7 +44,9 @@ namespace ElderTree.UI
         {
             // allies only: your own bars are already on screen
             var allies = new List<Coop.Member>();
-            foreach (var m in Coop.Party) if (!m.isLocal) allies.Add(m);
+            // PvP: only your teammates (a Team Fight); everyone else is on the score at the top
+            foreach (var m in Coop.Party)
+                if (!m.isLocal && (!Pvp.Active || (Pvp.Mode == PvpMode.Teams && Coop.Local != null && m.team == Coop.Local.team))) allies.Add(m);
             if (allies.Count != partyShown)
             {
                 partyShown = allies.Count;
@@ -66,7 +68,7 @@ namespace ElderTree.UI
                 var m = allies[i];
                 var (row, fill, name, gem) = partyRows[i];
                 name.text = m.dead ? m.name.ToUpperInvariant() + "   ✝" : m.name.ToUpperInvariant();
-                gem.style.backgroundColor = Coop.SlotColor(m.slot);
+                gem.style.backgroundColor = Pvp.Active ? Pvp.ColorOf(m) : Coop.SlotColor(m.slot);
                 fill.style.width = new Length(Mathf.Clamp01(m.health01) * 100f, LengthUnit.Percent);
                 row.EnableInClassList("party__row--dead", m.dead);
             }
@@ -87,7 +89,7 @@ namespace ElderTree.UI
                     plates[m.id] = plate;
                 }
                 plate.text = m.name;
-                plate.style.color = Coop.SlotColor(m.slot);
+                plate.style.color = Pvp.Active ? Pvp.ColorOf(m) : Coop.SlotColor(m.slot);
                 Vector3 head = m.avatar.transform.position + Vector3.up * 2.55f;
                 Vector3 vp = cam != null ? cam.WorldToViewportPoint(head) : Vector3.back;
                 bool show = vp.z > 0.3f && vp.x > -0.05f && vp.x < 1.05f && vp.y > -0.05f && vp.y < 1.05f;

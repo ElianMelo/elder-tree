@@ -106,3 +106,33 @@
     padding: 0 8px;
 }
 .co-field:focus .unity-text-field__input { border-color: rgb(244, 223, 166); }
+
+/* ---------------------------------------------------------------- PvP lobby (CoopMenu.Pvp.cs) */
+.co-row--setting { height: 64px; }
+.co-value {
+    font-size: 21px;
+    letter-spacing: 4px;
+    color: rgb(244, 223, 166);
+    -unity-text-align: middle-right;
+}
+.co-row--idle .co-value { color: rgb(176, 164, 136); }
+.co-row--go .ls-stage__name { color: rgb(255, 236, 190); text-shadow: 0 0 14px rgba(255, 196, 110, 0.55); }
+.co-row--go .ls-stage__gem { background-color: rgb(216, 180, 106); border-color: rgb(244, 223, 166); }
+.co-member__ready {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: rgb(150, 120, 100);
+    margin-left: 14px;
+    padding: 2px 6px;
+    border-width: 1px;
+    border-color: rgba(150, 120, 100, 0.5);
+}
+.co-member__ready--on { color: rgb(170, 220, 150); border-color: rgba(150, 210, 130, 0.7); }
+.co-member--ready { border-color: rgba(150, 210, 130, 0.45); }
+
+/* name fields (CoopMenu.Names.cs) */
+.co-field--name { width: 250px; }
+.co-field--name .unity-text-field__input { font-size: 18px; letter-spacing: 2px; }
+.co-field--wide { width: 330px; }
+.co-row--name { height: 64px; }
+.co-row--name .co-field { top: 12px; }

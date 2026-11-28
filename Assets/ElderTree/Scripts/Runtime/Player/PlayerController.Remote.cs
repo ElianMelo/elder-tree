@@ -53,7 +53,7 @@ namespace ElderTree.Player
         public void ReadNetState(out PlayerState state, out bool invulnerable, out bool grounded, out Vector3 velocity)
         {
             state = State;
-            invulnerable = Invulnerable;
+            invulnerable = Invulnerable || PvpUntouchable;          // the others' blows pass through, like i-frames
             grounded = motor == null || motor.Grounded;
             velocity = motor != null ? motor.PlanarVelocity : Vector3.zero;
         }

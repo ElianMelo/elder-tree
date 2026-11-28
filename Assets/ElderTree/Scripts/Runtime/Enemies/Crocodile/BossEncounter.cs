@@ -86,6 +86,7 @@ namespace ElderTree.Enemies
         public void Summon(int index)
         {
             if (Coop.IsClient && Coop.InStage) return;                 // co-op: only the host calls bosses
+            if (Pvp.Active) return;                                    // PvP: no bosses
             if (index < 0 || index >= bosses.Count || bosses[index] == null) return;
             var b = bosses[index];
             foreach (var o in bosses) if (o != null && o != b && IsSpawned(o)) o.ResetBoss();
@@ -111,6 +112,7 @@ namespace ElderTree.Enemies
         {
             if (b == null) return;
             if (Coop.IsClient && Coop.InStage) return;                 // co-op: clients follow the host (MirrorSpawn)
+            if (Pvp.Active) return;                                    // PvP: no bosses
             if (Coop.InStage ? !Coop.AnyAlive : player != null && player.IsDead) return;
             Present(b);
             b.ApplyPartyScaling();                                     // more health and less rest per extra player
@@ -287,6 +289,7 @@ namespace ElderTree.Enemies
 
         void OnPlayerDied()
         {
+            if (Pvp.InMatch) return;                                   // PvP: the match decides what a fall means
             if (!Active) { ending = StartCoroutine(RespawnOnly()); return; }
             if (Coop.InStage) { StartCoroutine(CoopDown()); return; }
             ending = StartCoroutine(Defeat());
@@ -333,7 +336,7 @@ namespace ElderTree.Enemies
         void Update()
         {
             // co-op host: the last tree standing fell
-            if (Coop.InStage && Coop.IsHost && Active && !wiping && ending == null && !Coop.AnyAlive)
+            if (Coop.InStage && Coop.IsHost && !Pvp.Active && Active && !wiping && ending == null && !Coop.AnyAlive)
             {
                 Wiped?.Invoke();
                 RunWipe();

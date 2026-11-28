@@ -63,6 +63,7 @@ namespace ElderTree.UI
         {
             if (Instance == this) Instance = null;
             Settings.Changed -= OnSettingsChanged;
+            Pvp.Killed -= OnPvpKilled;
         }
 
         Settings.HintsMode hintsPref;
@@ -107,6 +108,7 @@ namespace ElderTree.UI
             BuildBanner();
             BuildBossUI();
             BuildCoop();
+            BuildPvp();
             BuildMaskMarks();
             BuildPause();
             BuildDebugMenu();
@@ -286,6 +288,7 @@ namespace ElderTree.UI
             TickBanner(dt);
             TickBossBar(dt);
             TickCoop(dt);
+            TickPvp(dt);
             TickMaskMarks();
             TickLevelSelect();
             TickDebugMenu(dt);

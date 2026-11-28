@@ -29,5 +29,7 @@ namespace ElderTree.UI
     {
         /// <summary>Set by the network layer at load: builds the page under the menu root.</summary>
         public static Func<VisualElement, MonoBehaviour, StageCatalog, ICoopMenu> Create;
+        /// <summary>Set by the network layer at load: builds the PVP page (match browser, match lobby).</summary>
+        public static Func<VisualElement, MonoBehaviour, StageCatalog, ICoopMenu> CreatePvp;
     }
 }

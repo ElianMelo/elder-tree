@@ -1034,3 +1034,145 @@
     -unity-text-align: middle-left;
     text-shadow: 0 0 6px rgba(0, 0, 0, 1);
 }
+
+/* ================================================================ PvP (HUD.Pvp.cs) */
+.pvp { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+
+/* the score, top centre */
+.pvp-score {
+    position: absolute;
+    left: 0; right: 0;
+    top: 26px;
+    align-items: center;
+}
+.pvp-score__row {
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 22px;
+    background-color: rgba(4, 4, 6, 0.55);
+    border-top-width: 1px; border-bottom-width: 1px;
+    border-color: rgba(216, 180, 106, 0.28);
+}
+.pvp-score__team { flex-direction: row; align-items: center; opacity: 0.86; }
+.pvp-score__team--mine { opacity: 1; }
+.pvp-score__teamname { font-size: 17px; letter-spacing: 6px; margin: 0 14px; }
+.pvp-score__num { font-size: 38px; color: rgb(244, 230, 196); min-width: 34px; -unity-text-align: middle-center; }
+.pvp-score__dot { font-size: 26px; color: rgb(170, 150, 110); margin: 0 12px; }
+.pvp-score__pips { flex-direction: row; margin: 0 6px; }
+.pvp-score__pip { width: 7px; height: 7px; rotate: 45deg; margin: 0 3px; }
+.pvp-score__rule {
+    margin-top: 6px;
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: rgb(190, 176, 142);
+    text-shadow: 0 0 4px rgba(0, 0, 0, 1);
+}
+
+.pvp-chip { flex-direction: row; align-items: center; margin: 0 12px; opacity: 0.85; }
+.pvp-chip--mine { opacity: 1; }
+.pvp-chip--down { opacity: 0.4; }
+.pvp-chip__gem { width: 9px; height: 9px; rotate: 45deg; margin-right: 9px; }
+.pvp-chip__name { font-size: 13px; letter-spacing: 3px; color: rgb(226, 216, 194); margin-right: 10px; }
+.pvp-chip--mine .pvp-chip__name { color: rgb(255, 236, 190); }
+.pvp-chip__num { font-size: 28px; color: rgb(244, 230, 196); }
+
+/* the call: ROUND 2, 3-2-1, FIGHT, who took the round */
+.pvp-call {
+    position: absolute;
+    left: 0; right: 0;
+    top: 30%;
+    align-items: center;
+}
+.pvp-call__text {
+    font-size: 54px;
+    letter-spacing: 12px;
+    color: rgb(236, 206, 132);
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 0.5px;
+    -unity-text-outline-color: rgba(60, 40, 10, 0.9);
+    text-shadow: 0 0 18px rgba(255, 190, 90, 0.7);
+}
+.pvp-call__text--big { font-size: 96px; letter-spacing: 16px; }
+.pvp-call__text--long { font-size: 36px; letter-spacing: 7px; max-width: 90%; white-space: normal; }
+.pvp-call__sub {
+    margin-top: 8px;
+    font-size: 16px;
+    letter-spacing: 5px;
+    color: rgb(214, 200, 168);
+    text-shadow: 0 0 5px rgba(0, 0, 0, 1);
+}
+
+/* "you felled …" / "felled by …" */
+.pvp-felled {
+    position: absolute;
+    left: 0; right: 0;
+    top: 58%;
+    font-size: 24px;
+    letter-spacing: 8px;
+    color: rgb(240, 214, 150);
+    -unity-text-align: middle-center;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 1);
+    opacity: 0;
+}
+
+/* standing up in N / watching … / protected */
+.pvp-status {
+    position: absolute;
+    left: 0; right: 0;
+    bottom: 150px;
+    font-size: 20px;
+    letter-spacing: 6px;
+    color: rgb(226, 214, 186);
+    -unity-text-align: middle-center;
+    text-shadow: 0 0 8px rgba(0, 0, 0, 1);
+}
+
+/* kill feed, top right */
+.pvp-feed {
+    position: absolute;
+    right: 64px;
+    top: 120px;
+    align-items: flex-end;
+}
+.pvp-feed__line {
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: rgb(196, 184, 156);
+    margin-bottom: 6px;
+    padding: 3px 10px;
+    background-color: rgba(4, 4, 6, 0.5);
+}
+
+/* results */
+.pvp-results {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.55);
+}
+.pvp-results__col {
+    align-items: center;
+    padding: 30px 56px 34px 56px;
+    background-color: rgba(6, 6, 8, 0.82);
+    border-top-width: 1px; border-bottom-width: 1px;
+    border-color: rgba(216, 180, 106, 0.4);
+}
+.pvp-results__title {
+    font-size: 64px;
+    letter-spacing: 14px;
+    color: rgb(226, 214, 186);
+    text-shadow: 0 0 16px rgba(0, 0, 0, 1);
+}
+.pvp-results__title--won { color: rgb(240, 206, 120); text-shadow: 0 0 20px rgba(255, 190, 90, 0.7); }
+.pvp-results__title--lost { color: rgb(200, 120, 104); }
+.pvp-results__sub { font-size: 13px; letter-spacing: 4px; color: rgb(170, 156, 124); margin-top: 6px; }
+.pvp-results__rule { width: 560px; height: 1px; background-color: rgba(216, 180, 106, 0.4); margin: 18px 0 14px 0; }
+.pvp-results__table { width: 620px; }
+.pvp-results__row { flex-direction: row; align-items: center; height: 38px; }
+.pvp-results__row--head { height: 26px; }
+.pvp-results__row--head .pvp-results__name, .pvp-results__row--head .pvp-results__cell { font-size: 11px; letter-spacing: 4px; color: rgb(160, 146, 116); }
+.pvp-results__row--mine { background-color: rgba(216, 180, 106, 0.12); }
+.pvp-results__gem { width: 9px; height: 9px; rotate: 45deg; margin: 0 14px 0 10px; }
+.pvp-results__name { flex-grow: 1; font-size: 17px; letter-spacing: 3px; color: rgb(232, 220, 192); }
+.pvp-results__cell { width: 90px; font-size: 18px; color: rgb(232, 220, 192); -unity-text-align: middle-center; }

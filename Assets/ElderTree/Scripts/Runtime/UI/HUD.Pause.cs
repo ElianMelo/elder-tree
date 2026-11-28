@@ -123,8 +123,8 @@ namespace ElderTree.UI
             // co-op: the stage list is the party vote, and leaving means leaving the party
             if (menuItems.Count > 7)
             {
-                menuItems[6].text = Coop.InStage ? "Return to Vote" : MenuNames[6];
-                menuItems[7].text = Coop.InStage ? "Leave Party" : MenuNames[7];
+                menuItems[6].text = Pvp.InMatch ? "End Match" : Coop.InStage ? "Return to Vote" : MenuNames[6];
+                menuItems[7].text = Pvp.InMatch ? "Leave Match" : Coop.InStage ? "Leave Party" : MenuNames[7];
             }
 
             bool pad = input != null && input.Device == InputDeviceKind.Gamepad;
@@ -227,7 +227,9 @@ namespace ElderTree.UI
         }
 
         /// <summary>Co-op: only the host calls bosses, resets the yard or takes the party back to the vote.</summary>
-        bool ItemVisible(int i) => !Coop.InStage || Coop.IsHost || !(i >= 1 && i <= 6);
+        bool ItemVisible(int i) =>
+            Pvp.InMatch ? !(i >= 1 && i <= 5) && (i != 6 || Coop.IsHost)     // PvP: no bosses or yard reset; only the host ends the match
+            : !Coop.InStage || Coop.IsHost || !(i >= 1 && i <= 6);
 
         int NextVisibleItem(int from, int dir)
         {
