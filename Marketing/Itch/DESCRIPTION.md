@@ -32,9 +32,38 @@ Learn it. Outlast it. Fell it, and take what it leaves behind.
 - Bring up to three friends online, or turn your branches on them.
 - A PlayStation-era world of fog, moonlight and low-poly shadow.
 
-Best played with a gamepad. Keyboard and mouse work too.
+### Online
+- **Co-op:** up to 4 players. Host, or join with a code or from the session list, then vote on where to go next. The guardians grow stronger with every tree that joins.
+- **PvP:** Team Fight, Free for All or Duel; best of 3, best of 5, or first to a kill target.
 
-*In development. Tell me in the comments which one took you the longest.*
+### Controls
+Best played with a gamepad (Xbox or PlayStation). Keyboard and mouse work too. The full list is in-game (View / Tab).
 
-**Requires:** Windows 64-bit · internet for online play
-<sub>Animations: Kevin Iglesias · Sound: Gamemaster Audio · Networking: FishNet</sub>
+| Action | Gamepad | Keyboard & Mouse |
+|---|---|---|
+| Move / camera | Left stick / right stick | WASD / mouse |
+| Light attack | RB | LMB |
+| Heavy attack (hold to charge) | RT | Shift + LMB |
+| Special | RB + RT | Shift + RMB |
+| Guard | LB | Left Alt or C |
+| Aim bow / ranged | LT | RMB |
+| Roll / backstep (hold: sprint) | B | Space |
+| Jump | A | F |
+| Lock on | R3 | Q / middle mouse |
+| Drink flask | X | R |
+| Switch form | D-pad | 1–4 |
+| Menu | Start | Esc |
+
+### Requirements
+- Windows 64-bit
+- Internet connection for online play
+
+### Status
+Elder Tree is a vertical slice in active development. Expect rough edges. Bug reports and feedback are very welcome. Tell me in the comments which one took you the longest.
+
+### Credits
+- Made in Unity
+- Player animations: Kevin Iglesias, *Human Mega Animations* pack
+- Sound effects: Gamemaster Audio
+- Networking: FishNet over Unity Relay
+- Every model, arena and texture was made for the game
