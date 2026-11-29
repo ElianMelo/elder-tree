@@ -16,18 +16,20 @@ namespace ElderTree
         float hitStopScale = 0.03f;
         float slowMoUntil;
         float slowMoScale = 1f;
-        float baseFixedDelta;
+        // captured once: a stage reloaded mid slow-mo / debug freeze would otherwise read an already-scaled step
+        static float baseFixedDelta = -1f;
 
         void Awake()
         {
             Instance = this;
-            baseFixedDelta = Time.fixedDeltaTime;
+            if (baseFixedDelta <= 0f) baseFixedDelta = Time.fixedDeltaTime;
         }
 
         void OnDestroy()
         {
             if (Instance == this) Instance = null;
             Time.timeScale = 1f;
+            if (baseFixedDelta > 0f) Time.fixedDeltaTime = baseFixedDelta;
         }
 
         public void SetPaused(bool paused)
@@ -58,7 +60,33 @@ namespace ElderTree
 
         public static bool InHitStop => Instance != null && Time.unscaledTime < Instance.hitStopUntil;
 
-        void Update() => Apply();
+        // ------------------------------------------------------------------ F3 debug clock
+        // Freeze, slow down or speed up the whole game on top of everything above. Static so it survives a stage
+        // reload; the overlay resets it when it closes. Co-op shares one world clock, so it does nothing there.
+        public static readonly float[] DebugSpeeds = { 0.05f, 0.1f, 0.25f, 0.5f, 0.75f, 1f, 1.5f, 2f, 3f, 4f };
+        const int DebugNormal = 5;
+        static int debugSpeedIndex = DebugNormal;
+        static int debugStepFrames;
+
+        public static bool DebugFrozen { get; private set; }
+        public static float DebugSpeed => DebugSpeeds[debugSpeedIndex];
+        public static bool DebugClockAllowed => !Coop.InStage;
+        public static bool DebugClockChanged => DebugFrozen || debugSpeedIndex != DebugNormal;
+
+        public static void DebugTogglePause() { DebugFrozen = !DebugFrozen; debugStepFrames = 0; }
+        public static void DebugSlower() => debugSpeedIndex = Mathf.Max(0, debugSpeedIndex - 1);
+        public static void DebugFaster() => debugSpeedIndex = Mathf.Min(DebugSpeeds.Length - 1, debugSpeedIndex + 1);
+        public static void DebugNormalSpeed() => debugSpeedIndex = DebugNormal;
+        /// <summary>While frozen: let exactly one frame run (at the debug speed), then freeze again.</summary>
+        public static void DebugStep() { if (DebugFrozen) debugStepFrames = 1; }
+        public static void DebugReset() { DebugFrozen = false; debugStepFrames = 0; debugSpeedIndex = DebugNormal; }
+
+        void Update()
+        {
+            Apply();
+            // a step's timeScale was set above and runs next frame; the next Update freezes again
+            if (debugStepFrames > 0) debugStepFrames--;
+        }
 
         void Apply()
         {
@@ -71,8 +99,14 @@ namespace ElderTree
                 float remain = slowMoUntil - Time.unscaledTime;
                 scale = Mathf.Lerp(1f, slowMoScale, Mathf.Clamp01(remain / 0.35f));
             }
+            if (!Paused && DebugClockAllowed)
+            {
+                scale *= DebugSpeed;
+                if (DebugFrozen && debugStepFrames <= 0) scale = 0f;
+            }
             Time.timeScale = scale;
-            Time.fixedDeltaTime = baseFixedDelta * Mathf.Max(0.05f, scale);
+            // slow motion steps physics finer; fast-forward keeps the normal step (more steps per frame)
+            Time.fixedDeltaTime = baseFixedDelta * Mathf.Clamp(scale, 0.05f, 1f);
         }
     }
 }

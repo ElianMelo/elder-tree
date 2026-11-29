@@ -85,7 +85,7 @@ namespace ElderTree.UI
 
         public void SetPause(bool open)
         {
-            if (TitleShowing || DebugMenuOpen) return;
+            if (TitleShowing || DebugMenuOpen || (open && ReportOpen)) return;
             if (!open) ControlBindings.CancelRebind();
             pauseRoot.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
             menuIndex = 0;
@@ -287,6 +287,7 @@ namespace ElderTree.UI
         void TickPause()
         {
             if (input == null) return;
+            if (ReportOpen) { input.ConsumePause(); return; }     // the F4 report panel owns Esc
             if (!TitleShowing && input.ConsumePause()) { TogglePause(); return; }
             if (!PauseOpen) return;
 

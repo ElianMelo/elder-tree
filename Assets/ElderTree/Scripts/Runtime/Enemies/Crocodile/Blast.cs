@@ -49,6 +49,7 @@ namespace ElderTree.Enemies
             }
 
             Coop.OnBlast(center, radius, fxScale);         // the other players shake their own cameras
+            if (hurtsPlayer) Dev.HitDebug.Cylinder(source, "Blast", center, radius + 0.3f, -1.5f, 2.6f);
             if (hurtsPlayer) foreach (var victim in PlayerController.All)    // co-op: every tree in reach
             {
                 pc = victim;

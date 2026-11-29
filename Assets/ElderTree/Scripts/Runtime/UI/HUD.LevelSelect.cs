@@ -26,7 +26,7 @@ namespace ElderTree.UI
         public void SetLevelSelect(bool open, bool sound = true)
         {
             if (levelSelect == null || levelSelect.Travelling || open == LevelSelectOpen) return;
-            if (open && TitleShowing) return;
+            if (open && (TitleShowing || ReportOpen)) return;
             if (open)
             {
                 if (DebugMenuOpen) SetDebugMenu(false);

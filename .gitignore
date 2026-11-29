@@ -75,3 +75,6 @@ crashlytics-build.properties
 /[Aa]ssets/[Ss]treamingAssets/aa/*
 
 # End of https://www.toptal.com/developers/gitignore/api/unity
+
+# F3 overlay → F4 problem reports (screenshots + notes), read locally for fixes
+/[Bb]ug[Rr]eports/

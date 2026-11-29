@@ -113,6 +113,7 @@ namespace ElderTree.Enemies
                 CameraDirector.Instance?.Shake(0.12f, Vector3.down);
                 return;
             }
+            Dev.HitDebug.Cylinder(gameObject, "Moonfall", transform.position, radius + 0.3f, -1.5f, 2.2f);
             foreach (var p in PlayerController.All)      // co-op: every tree in the column's reach
             {
                 if (p == null || p.IsDead) continue;
@@ -120,11 +121,11 @@ namespace ElderTree.Enemies
                 float y = d.y;
                 d.y = 0f;
                 if (d.magnitude < radius + 0.3f && y < 2.2f)
-                    p.TakeHit(new DamageInfo
+                    Dev.HitDebug.Landed(gameObject, p.TakeHit(new DamageInfo
                     {
                         damage = damage, poiseDamage = poise, point = p.transform.position + Vector3.up,
                         direction = d.sqrMagnitude > 1e-3f ? d.normalized : Vector3.forward, weight = ImpactWeight.Heavy, source = source
-                    });
+                    }));
                 if (d.magnitude < 12f && !p.IsRemote) CameraDirector.Instance?.Shake(0.18f, Vector3.down);
             }
         }

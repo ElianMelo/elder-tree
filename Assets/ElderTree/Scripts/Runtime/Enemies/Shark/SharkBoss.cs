@@ -390,6 +390,18 @@ namespace ElderTree.Enemies
             return Vector3.Distance(p, a + ab * t);
         }
 
+        // F3 overlay: the volumes InFront / TailTouches test
+        void DbgFront(string label, float z0, float z1, float halfW, float maxY = 3f) =>
+            Dev.HitDebug.Box(gameObject, label, transform, new Vector3(-halfW, -1.5f, z0), new Vector3(halfW, maxY, z1));
+
+        /// <summary>Tested against the player's chest point (root + 0.9 m).</summary>
+        void DbgTail(string label, float radius)
+        {
+            if (!Dev.HitDebug.On || !tail0 || !tail1) return;
+            Dev.HitDebug.Capsule(gameObject, label, tail0.position, tail1.position, radius, 0);
+            Dev.HitDebug.Capsule(gameObject, label, tail1.position, TailTip, radius * 1.15f, 1);
+        }
+
         // ================================================================== sounds + fx
         void Roar(float pitchScale = 1f, float vol = 1f) =>
             AudioManager.Play(Sfx.SharkRoar, transform.position + transform.forward * 3f, vol, Random.Range(0.96f, 1.04f) * pitchScale);
@@ -533,6 +545,7 @@ namespace ElderTree.Enemies
                     Locomote(Heading * speed, dt, 1.4f);
                     float open = Mathf.InverseLerp(10f, 5f, d);
                     Pose(4f, Mathf.Clamp(-yawRate * 0.12f, -12f, 12f), -0.12f, 6f + 44f * open, 9f);
+                    DbgFront("Charge", -2.4f, 3.2f, 1.2f, 2.6f);
                     if (HitEach(contact, () => InFront(-2.4f, 3.2f, 1.2f, 2.6f) &&
                                               HitPlayer(90f, ImpactWeight.Heavy, transform.forward + transform.right * Mathf.Sign(Rel.x + 0.01f), 50f))) contact = true;
                     if ((dustT -= dt) <= 0f) { dustT = 0.1f; FXManager.Spawn(FXType.DustSmall, transform.position - transform.forward * 1.2f, Quaternion.LookRotation(-transform.forward), 1.1f); }
@@ -551,6 +564,7 @@ namespace ElderTree.Enemies
                         vel = Heading * speed * 1.25f;
                         SlideBy(vel * dt);
                         Pose(13f, 0f, 0.05f, k < 0.6f ? 70f : -4f, 24f);
+                        DbgFront("Lunge", 0.6f, 5.4f, 1.9f);
                         if (HitEach(hit, () => InFront(0.6f, 5.4f, 1.9f) &&
                                                HitPlayer(lungeDamage, ImpactWeight.Heavy, transform.forward + transform.right * Mathf.Sign(Rel.x + 0.01f) * 0.5f, 75f))) hit = true;
                     });
@@ -622,6 +636,7 @@ namespace ElderTree.Enemies
                 {
                     SlideBy(transform.forward * dt * reach / 0.15f);
                     Pose(11f, 0f, -0.08f, k < 0.55f ? 66f : -3f, 26f);
+                    if (k > 0.3f) DbgFront("Bite", 0.8f, 5.2f, 1.8f);
                     if (k > 0.3f && HitEach(hit, () => InFront(0.8f, 5.2f, 1.8f) &&
                                                        HitPlayer(biteDamage * (i == bites - 1 ? 1.15f : 1f), ImpactWeight.Heavy, transform.forward, 60f))) hit = true;
                 });
@@ -660,6 +675,7 @@ namespace ElderTree.Enemies
                 SetYaw(from - side * 215f * Ease.InOutCubic(k), dt);
                 Pose(0f, side * 12f, 0f, 16f, 16f);
                 tTailYaw = Mathf.Lerp(side * 52f, -side * 30f, Ease.InOutCubic(k));
+                DbgTail("Tail whip", 1.35f);
                 if (HitEach(hit, () => TailTouches(1.35f) &&
                                        HitPlayer(tailDamage, ImpactWeight.Heavy, Flat(PlayerPos - transform.position) + transform.forward * -0.3f, 70f))) hit = true;
             });
@@ -688,6 +704,7 @@ namespace ElderTree.Enemies
             {
                 Pose(-7f, 0f, -0.12f, 0f, 28f);
                 tTailPitch = Mathf.Lerp(58f, -16f, k);
+                if (k > 0.5f) Dev.HitDebug.Box(gameObject, "Tail slam", transform, new Vector3(-2.3f, -1.5f, -7.6f), new Vector3(2.3f, 2.6f, -1.6f));
                 if (k > 0.5f && HitEach(hit, () =>
                 {
                     Vector3 r = Rel;
@@ -745,6 +762,8 @@ namespace ElderTree.Enemies
                 Pose(0f, dir * 9f, 0f, 30f, 12f);
                 tTailYaw = dir * 14f;
                 if (Random.value < dt * 18f) FXManager.Spawn(FXType.DustSmall, TailTip.WithY(transform.position.y), Quaternion.identity, 1.2f);
+                DbgTail("Spin", 1.4f);
+                Dev.HitDebug.Cylinder(gameObject, "Spin", transform.position, 2.3f, -1.5f, 3f, 2);
                 if (HitEach(Time.time <= nextHit, () => PlayerAlive && (TailTouches(1.4f) || FlatDist < 2.3f) &&
                                                        HitPlayer(spinDamage, ImpactWeight.Heavy, Flat(PlayerPos - transform.position), 45f)))
                     nextHit = Time.time + 0.55f;
@@ -790,6 +809,7 @@ namespace ElderTree.Enemies
             Place(land);
             Thud(1.2f);
             FXManager.Spawn(FXType.SlamRing, transform.position + Vector3.up * 0.05f, Quaternion.identity, 3.2f);
+            Dev.HitDebug.Cylinder(gameObject, "Spin leap", transform.position, 4.4f, -1.5f, 2.5f);
             HitEach(false, () => PlayerAlive && FlatDist < 4.4f && Rel.y < 2.5f &&
                                  HitPlayer(leapDamage, ImpactWeight.Slam, Flat(PlayerPos - transform.position), 90f));
             yield return Recover(0.85f, "Landed", false, true);
@@ -976,6 +996,7 @@ namespace ElderTree.Enemies
                 airY = Ease.OutCubic(k) * 1.3f;
                 Pose(-80f, 0f, 0f, k < 0.7f ? 75f : -3f, 30f);
                 pitch = -80f;
+                if (damage) Dev.HitDebug.Cylinder(gameObject, "Erupt", spot, eruptRadius, -1.5f, 4f);
                 if (damage && HitEach(hit, () =>
                 {
                     if (!PlayerAlive) return false;
@@ -1008,6 +1029,7 @@ namespace ElderTree.Enemies
             keepOffGround = true;
             Thud(1.1f);
             FXManager.Spawn(FXType.SlamRing, transform.position + transform.forward * 1.2f + Vector3.up * 0.05f, Quaternion.identity, 2.4f);
+            if (damage) DbgFront("Surface", -2.5f, 4.6f, 2f, 2.5f);
             if (damage) HitEach(false, () => PlayerAlive && InFront(-2.5f, 4.6f, 2f, 2.5f) && HitPlayer(85f, ImpactWeight.Heavy, transform.forward, 50f));
             Pose(4f, 0f, -0.2f, 20f, 6f);
             swim = 1f;

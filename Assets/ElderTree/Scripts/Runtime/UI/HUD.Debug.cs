@@ -162,7 +162,7 @@ namespace ElderTree.UI
         void SetDebugMenu(bool open)
         {
             if (open == DebugMenuOpen) return;
-            if (open && (TitleShowing || PauseOpen || LevelSelectOpen)) return;
+            if (open && (TitleShowing || PauseOpen || LevelSelectOpen || ReportOpen)) return;
             if (open) RebuildDebugRows();
             debugRoot.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
             AudioManager.Play2D(open ? Sfx.UISelect : Sfx.UIBack, 0.7f);

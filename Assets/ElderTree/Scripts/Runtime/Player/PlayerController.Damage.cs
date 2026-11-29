@@ -48,6 +48,13 @@ namespace ElderTree.Player
         /// <summary>An enemy attack meets the player. Returns false when dodged (i-frames) or already dead.</summary>
         public bool TakeHit(in DamageInfo info)
         {
+            bool hit = TakeHitCore(info);
+            if (hit && info.source != null) Dev.HitDebug.Struck(info.source);    // F3 overlay: the attack volume turns red
+            return hit;
+        }
+
+        bool TakeHitCore(in DamageInfo info)
+        {
             if (IsDead || Invulnerable || !isActiveAndEnabled) return false;
             if (Time.time - LastHurtTime < hurtGrace) return false;
             if (!IsRemote && PvpUntouchable) return false;                      // PvP: a fresh spawn, or down on the ground

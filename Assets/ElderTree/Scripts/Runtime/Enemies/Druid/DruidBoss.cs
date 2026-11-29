@@ -726,6 +726,8 @@ namespace ElderTree.Enemies
             Player?.GetComponent<InputHandling.PlayerInputReader>()?.Rumble(0.7f, 0.5f, 0.3f);
             agitation = 1f;
             Shed(3);
+            Dev.HitDebug.Cylinder(gameObject, "Stomp", p, stompRadius, -1.5f, 2.6f);
+            Dev.HitDebug.Cylinder(gameObject, "Shockwave (jump it)", p, shockRadius, -0.2f, 0.3f);
             HitEach(false, () =>
             {
                 if (!PlayerAlive) return false;
@@ -740,6 +742,16 @@ namespace ElderTree.Enemies
         }
 
         // ================================================================== kick
+        /// <summary>F3 overlay: the leg segments KickTouches tests against the chest point (root + 0.9 m).</summary>
+        void DbgKick(int leg)
+        {
+            if (!Dev.HitDebug.On || !shin[leg] || !foot[leg]) return;
+            Vector3 knee = shin[leg].position, ankle = foot[leg].position;
+            Vector3 toe = ankle + (ankle - knee).normalized * 1.3f + Heading * 0.6f;
+            Dev.HitDebug.Capsule(gameObject, "Kick", knee, ankle, 1.4f, 0);
+            Dev.HitDebug.Capsule(gameObject, "Kick", ankle, toe, 1.5f, 1);
+        }
+
         bool KickTouches(int leg)
         {
             if (!PlayerAlive || !shin[leg] || !foot[leg]) return false;
@@ -791,6 +803,7 @@ namespace ElderTree.Enemies
                     tPitch = Mathf.Lerp(8f, -12f, e); tTorsoPitch = Mathf.Lerp(6f, -6f, e);
                     tHand[l] = Arm(l, 0.9f, 0.4f, Mathf.Lerp(1.6f, -0.8f, e));
                     tHand[1 - l] = Arm(1 - l, 0.9f, 0.6f, Mathf.Lerp(-0.8f, 1.2f, e));
+                    if (k > 0.2f) DbgKick(l);
                     if (k > 0.2f) HitEach(true, () => KickTouches(l) && HitPlayer(kickDamage, ImpactWeight.Slam, Heading, 90f));
                     if (!hit && k > 0.2f && KickTouches(l))
                     {
@@ -838,6 +851,18 @@ namespace ElderTree.Enemies
             return Ground(transform.TransformPoint(rel));
         }
 
+        /// <summary>F3 overlay: the palms TryCatch tests against the player (root + 1 m).</summary>
+        void DbgGrab()
+        {
+            if (!Dev.HitDebug.On) return;
+            for (int i = 0; i < 2; i++)
+            {
+                if (!palm[i] || !forearm[i]) continue;
+                Vector3 tip = palm[i].position + (palm[i].position - forearm[i].position).normalized * 0.9f;
+                Dev.HitDebug.Capsule(gameObject, "Grab", palm[i].position, tip, grabRadius, i);
+            }
+        }
+
         int TryCatch()
         {
             if (!PlayerAlive || Player.Invulnerable) return -1;
@@ -850,7 +875,7 @@ namespace ElderTree.Enemies
                 float d = Mathf.Min(Vector3.Distance(p, palm[i].position), SegDist(p, palm[i].position, tip));
                 if (d < bestD) { bestD = d; best = i; }
             }
-            if (best >= 0 && Player.TryGrab()) { heldTree = Player; return best; }
+            if (best >= 0 && Player.TryGrab()) { heldTree = Player; Dev.HitDebug.Struck(gameObject); return best; }
             return -1;
         }
 
@@ -893,6 +918,7 @@ namespace ElderTree.Enemies
                     tHand[i] = HandLocal(i, Vector3.Lerp(wide, close, e));
                     tCurl[i] = Mathf.Lerp(-30f, 55f, Mathf.Clamp01((k - 0.55f) / 0.45f));
                 }
+                if (caught < 0 && k > 0.4f) DbgGrab();
                 if (caught < 0 && k > 0.4f) caught = TryCatch();
             });
             if (caught < 0)

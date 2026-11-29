@@ -164,6 +164,7 @@ namespace ElderTree.Enemies
                 return;
             }
             transform.position += step;
+            Dev.HitDebug.Sphere(gameObject, "Mote", transform.position, radius, 1);
             if (TouchesPlayer(radius) && HitPlayer(vel)) { Burst(true); return; }
             if (transform.position.y < Blast.Ground(transform.position).y + 0.05f) { Burst(false); return; }
             if (age > life) Burst(false);
@@ -177,6 +178,7 @@ namespace ElderTree.Enemies
             float pulse = armed ? 0.75f + 0.25f * Mathf.Sin(age * (fuse >= 0f ? 40f : 7f)) : 0.45f;
             Tint(pulse * (fuse >= 0f ? 1.6f : 1f));
             transform.localScale = Vector3.one * size * (fuse >= 0f ? 1f + 0.3f * Mathf.Sin(age * 40f) : 1f);
+            if (armed) Dev.HitDebug.Sphere(gameObject, "Mine", transform.position, fuse >= 0f ? radius : radius * 0.85f, 1);
             if (armed && fuse < 0f && TouchesPlayer(radius * 0.85f))
             {
                 fuse = 0.38f;
@@ -213,11 +215,11 @@ namespace ElderTree.Enemies
             dir.y = 0f;
             var victim = touched != null ? touched : Player;
             if (victim == null) return false;
-            return victim.TakeHit(new DamageInfo
+            return Dev.HitDebug.Landed(gameObject, victim.TakeHit(new DamageInfo
             {
                 damage = damage, poiseDamage = poise, point = transform.position,
                 direction = dir.sqrMagnitude > 1e-4f ? dir.normalized : Vector3.forward, weight = weight, source = source
-            });
+            }));
         }
 
         void Burst(bool big, float scale = 1f)

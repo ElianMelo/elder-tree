@@ -811,6 +811,127 @@
     color: rgb(154, 146, 127);
 }
 
+/* ---------------------------------------------------------------- F3 debug overlay: hitboxes + clock */
+.ov-canvas { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.ov-labels { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.ov-label {
+    position: absolute;
+    translate: -50% -130%;
+    font-size: 15px;
+    letter-spacing: 2px;
+    -unity-font-style: bold;
+    padding: 1px 7px;
+    border-radius: 3px;
+    background-color: rgba(6, 7, 10, 0.72);
+    white-space: nowrap;
+}
+
+.ov {
+    position: absolute;
+    right: 56px;
+    top: 52px;
+    width: 470px;
+    padding: 14px 18px 12px 18px;
+    background-color: rgba(8, 9, 12, 0.78);
+    border-left-width: 2px;
+    border-color: rgba(216, 180, 106, 0.6);
+}
+.ov__head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom-width: 1px;
+    border-color: rgba(216, 180, 106, 0.2);
+}
+.ov__title { font-size: 18px; letter-spacing: 6px; color: rgb(244, 223, 166); }
+.ov__tag { font-size: 12px; letter-spacing: 3px; color: rgb(154, 146, 127); }
+.ov__clock { font-size: 16px; letter-spacing: 1px; color: rgb(237, 230, 214); margin-bottom: 6px; }
+.ov__clock--held { color: rgb(255, 170, 70); }
+.ov__bosses { font-size: 14px; color: rgb(196, 190, 176); white-space: normal; margin-bottom: 8px; }
+.ov__legend { flex-direction: row; flex-wrap: wrap; margin-bottom: 6px; }
+.ov__item { flex-direction: row; align-items: center; margin: 0 14px 4px 0; }
+.ov__swatch { width: 12px; height: 12px; margin-right: 6px; border-width: 1px; border-color: rgba(0, 0, 0, 0.6); }
+.ov__itemtext { font-size: 13px; color: rgb(196, 190, 176); }
+.ov__foot {
+    padding-top: 8px;
+    border-top-width: 1px;
+    border-color: rgba(216, 180, 106, 0.2);
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: rgb(154, 146, 127);
+    white-space: normal;
+}
+
+.ov__note { font-size: 13px; color: rgb(140, 220, 140); margin-bottom: 6px; white-space: normal; }
+
+/* ---------------------------------------------------------------- F3 → F4: report a problem */
+.rp {
+    position: absolute;
+    left: 50%;
+    bottom: 110px;
+    width: 820px;
+    translate: -50% 0;
+    padding: 16px 20px 14px 20px;
+    background-color: rgb(12, 13, 17);
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-color: rgba(216, 180, 106, 0.55);
+}
+.rp__head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    border-bottom-width: 1px;
+    border-color: rgba(216, 180, 106, 0.2);
+}
+.rp__title { font-size: 20px; letter-spacing: 6px; color: rgb(244, 223, 166); }
+.rp__tag { font-size: 12px; letter-spacing: 3px; color: rgb(154, 146, 127); }
+.rp__body { flex-direction: row; }
+.rp__thumb {
+    width: 256px;
+    height: 144px;
+    flex-shrink: 0;
+    margin-right: 16px;
+    -unity-background-scale-mode: scale-to-fit;
+    background-color: rgb(0, 0, 0);
+    border-width: 1px;
+    border-color: rgba(216, 180, 106, 0.35);
+}
+.rp__col { flex-grow: 1; }
+.rp__label { font-size: 14px; color: rgb(196, 190, 176); margin-bottom: 6px; white-space: normal; }
+.rp__field { margin: 0; flex-grow: 1; }
+.rp__field .unity-base-text-field__input {
+    min-height: 110px;
+    font-size: 16px;
+    color: rgb(237, 230, 214);
+    background-color: rgba(0, 0, 0, 0.55);
+    border-width: 1px;
+    border-color: rgba(216, 180, 106, 0.45);
+    -unity-text-align: upper-left;
+    white-space: normal;
+    padding: 6px 8px;
+}
+.rp__foot { flex-direction: row; justify-content: space-between; align-items: flex-end; margin-top: 12px; }
+.rp__hint { font-size: 12px; color: rgb(154, 146, 127); white-space: normal; flex-shrink: 1; max-width: 480px; }
+.rp__buttons { flex-direction: row; }
+.rp__btn {
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: rgb(196, 190, 176);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 1px;
+    border-radius: 2px;
+    border-color: rgba(154, 146, 127, 0.5);
+    padding: 6px 14px;
+    margin-left: 10px;
+}
+.rp__btn:hover { background-color: rgba(216, 180, 106, 0.10); color: rgb(244, 223, 166); }
+.rp__btn--primary { color: rgb(244, 223, 166); border-color: rgb(216, 180, 106); }
+
 /* ---------------------------------------------------------------- mask slots (1-4 / D-pad) */
 .maskbar {
     position: absolute;

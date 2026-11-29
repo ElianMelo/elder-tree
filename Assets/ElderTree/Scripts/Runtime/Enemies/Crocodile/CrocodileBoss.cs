@@ -594,6 +594,7 @@ namespace ElderTree.Enemies
                     vel = dir * spd;
                     pitchOffset = -3f;
                     ApplyAttitude(dt, false);
+                    DbgContact();
                     if (HitEach(hit, () => ContactHit(chargeDamage, ImpactWeight.Slam))) hit = true;
                     if ((dustT -= dt) <= 0f) { dustT = 0.09f; WheelDust(1f); }
                     yield return null;
@@ -647,6 +648,7 @@ namespace ElderTree.Enemies
                 // never roll out of the arena
                 if (Flat(np - arenaCenter).magnitude < arenaRadius + 1f) transform.position = np;
                 ApplyAttitude(dt, false);
+                if (contact) DbgContact();
                 if (contact && HitEach(rollHit, () => ContactHit(chargeDamage * 0.6f, ImpactWeight.Heavy))) rollHit = true;
                 if ((dustT -= dt) <= 0f) { dustT = 0.12f; WheelDust(0.7f); }
                 yield return null;
@@ -672,6 +674,10 @@ namespace ElderTree.Enemies
             FXManager.Spawn(FXType.DustSmall, p + r * 2.1f, Quaternion.LookRotation(-transform.forward), scale * 1.4f);
             FXManager.Spawn(FXType.DustSmall, p - r * 2.1f, Quaternion.LookRotation(-transform.forward), scale * 1.4f);
         }
+
+        /// <summary>F3 overlay: the run-over box <see cref="ContactHit"/> tests.</summary>
+        void DbgContact() => Dev.HitDebug.Box(gameObject, currentMove ?? "Charge", transform,
+            new Vector3(-chargeHalfWidth, -1.5f, -1.2f), new Vector3(chargeHalfWidth, 2.6f, noseReach));
 
         /// <summary>Run-over check against the fuselage, head and inner propellers (the outer wing passes overhead).</summary>
         bool ContactHit(float damage, ImpactWeight weight)
@@ -832,6 +838,7 @@ namespace ElderTree.Enemies
                 {
                     Pose(9f, 0f, -0.1f, -2f, 22f);
                     SlideBy(transform.forward * dt * 2.4f / 0.13f);
+                    Dev.HitDebug.Box(gameObject, "Bite", transform, new Vector3(-2.2f, -1.5f, 2f), new Vector3(2.2f, 3f, noseReach + 2.4f));
                     if (HitEach(hit, () =>
                     {
                         Vector3 r = Rel;
@@ -871,6 +878,7 @@ namespace ElderTree.Enemies
                 yaw = from + side * 115f * Ease.InOutCubic(k);
                 yawRate = Mathf.DeltaAngle(prev, yaw) / Mathf.Max(dt, 1e-4f);
                 Pose(0f, -side * 14f, 0f, 20f, 18f);
+                Dev.HitDebug.Box(gameObject, "Wing sweep", transform, new Vector3(side > 0f ? 1.2f : -6.6f, -1.5f, -5.6f), new Vector3(side > 0f ? 6.6f : -1.2f, 2.8f, 0.6f));
                 if (HitEach(hit, () =>
                 {
                     Vector3 r = Rel;
@@ -899,6 +907,7 @@ namespace ElderTree.Enemies
             yield return Hold(0.14f, (k, dt) =>
             {
                 Pose(-7f, 0f, -0.15f, 0f, 26f);
+                if (k > 0.6f) Dev.HitDebug.Box(gameObject, "Tail slam", transform, new Vector3(-3.2f, -1.5f, -9.5f), new Vector3(3.2f, 2.5f, -2.2f));
                 if (k > 0.6f && HitEach(hit, () =>
                 {
                     Vector3 r = Rel;
@@ -945,6 +954,7 @@ namespace ElderTree.Enemies
                 yawRate = Mathf.DeltaAngle(prev, yaw) / Mathf.Max(dt, 1e-4f);
                 Pose(0f, dir * 16f, 0.2f, 30f, 12f);
                 if (Random.value < dt * 20f) WheelDust(1.2f);
+                Dev.HitDebug.Cylinder(gameObject, "Propeller spin", transform.position, 7f, -1.5f, 2.6f);
                 if (HitEach(hit, () => PlayerAlive && FlatDist < 7f && Rel.y < 2.6f &&
                                        HitPlayer(130f, ImpactWeight.Heavy, Flat(PlayerPos - transform.position), 80f))) hit = true;
             });
@@ -992,6 +1002,7 @@ namespace ElderTree.Enemies
             transform.position = land;
             Touchdown(1.1f);
             FXManager.Spawn(FXType.SlamRing, land + Vector3.up * 0.05f, Quaternion.identity, 3f);
+            Dev.HitDebug.Cylinder(gameObject, "Hop slam", transform.position, 5.2f, -1.5f, 2.5f);
             HitEach(false, () => PlayerAlive && FlatDist < 5.2f && Rel.y < 2.5f &&
                                  HitPlayer(160f, ImpactWeight.Slam, Flat(PlayerPos - transform.position), 90f));
             // the landing shakes bombs loose: their shadows show where
@@ -1066,6 +1077,7 @@ namespace ElderTree.Enemies
                 ApplyAttitude(dt, false);
                 if (transform.position.y < 0.5f)
                 {
+                    DbgContact();
                     if (HitEach(runHit, () => ContactHit(chargeDamage * 0.7f, ImpactWeight.Heavy))) runHit = true;
                     if ((dustT -= dt) <= 0f) { dustT = 0.1f; WheelDust(0.8f); }
                 }

@@ -623,6 +623,7 @@ namespace ElderTree.Enemies
                 Vector3 g = Blast.Ground(transform.position);
                 FXManager.Spawn(FXType.SlamRing, g + Vector3.up * 0.05f, Quaternion.identity, 2.6f);
                 FXManager.Spawn(FXType.Dust, g, Quaternion.identity, 1.6f);
+                Dev.HitDebug.Cylinder(gameObject, "Wing gust", g, closeRange + 0.4f, 0f, 4f);
                 HitEach(false, () => PlayerAlive && FlatDist < closeRange + 0.4f &&
                     Player.TakeHit(new DamageInfo
                     {
@@ -899,6 +900,7 @@ namespace ElderTree.Enemies
                 Arms(-5f, 25f, 0f, -5f, 25f, 0f);
                 tHip[0] = tHip[1] = -20f; tKnee[0] = tKnee[1] = 15f;
                 Wings(-20f, 20f, 14f, 0f);
+                Dev.HitDebug.Box(gameObject, "Swoop", transform, new Vector3(-1.4f, -2.5f, -1.3f), new Vector3(1.4f, 1.2f, 1.3f));
                 if (HitEach(hit, () =>
                 {
                     Vector3 rl = transform.InverseTransformPoint(PlayerPos);

@@ -1,5 +1,17 @@
 # Handoff — Elder Tree soulslike slice
 
+## 000000000000000000000000000000000000. F3 debug overlay: hitboxes and a debug clock
+
+**F3** toggles it in any stage (it survives a stage reload; closing it resets the clock).
+- **Shown**: boss hurtboxes (cyan, the `Hurtbox` colliders), solid boss body colliders (grey), the player's body capsule plus the two points boss tests read (green: a cross at the feet for boxes and rings, a smaller one 0.9 m up for limb/tail capsules), and **while a boss attacks, the exact volume that blow tests** (orange, with the move name). It turns **red with "HIT"** when it lands, and fades out over ~0.5 s so one-frame blows (landings, blasts, stomps) stay readable. Lines are drawn through bodies, at screen resolution above the PSX render.
+- **Opacity follows distance**: about 50% at fighting range (12 m), up to 85% up close (3 m), down to 15% far away (45 m+) (`HUD.DistanceAlpha`). Labels stay at least 55% so they remain readable.
+- **F4 = pause + report a problem**: the game freezes, the screen is grabbed as it is (hitboxes included), and a panel opens with the shot and a text box. **Enter** saves (Shift+Enter is a new line), **Esc** closes the panel but stays paused, **F4** resumes without saving. A save writes `<stamp>_<scene>.png` + `.txt` (your note, then clock, online state, every player, every spawned boss with move / HP / poise / phase / distance, the live attack volumes and whether they landed, build info) and appends a line to `reports.log`, all in **`BugReports/`** at the project root in the editor (gitignored) or `<persistentDataPath>/BugReports` in a build. The whole report is also written to the Unity log (`[BugReport]` in Player.log / Editor.log). Online, F4 only opens the report (no pause). Code: `Dev/BugReport.cs`, `UI/HUD.Report.cs`.
+- **Clock** (only while the overlay is on): **F4** (or Pause) pause + report / resume, **F5** slower, **F6** faster (0.05× to 4×), **F7** back to 1×, **F8** one frame while paused. The panel (top right) shows the state, `timeScale`, each spawned boss's move, HP, poise and phase, and how many attack volumes are live.
+- **Covered**: Crocodile (charge / roll / takeoff run-over box, bite, wing sweep, tail slam, propeller spin, hop slam, every bomb blast), Shark (sprint, lunge, bite, tail whip and spin capsules, tail slam, spin leap, erupt, surfacing), Druid (stomp + jumpable shockwave ring, kick leg, grab palms), Fairy (wing gust, swoop, motes and mines, Moonfall columns).
+- **Code**: `Dev/HitDebug.cs` (recorder: attacks call `HitDebug.Box / Cylinder / Sphere / Capsule` right before their test; no-op while off), `UI/HUD.Overlay.cs` (Painter2D drawing, panel, keys), debug clock in `Core/TimeDirector.cs` (still the only `timeScale` writer). "Landed" comes from one hook in `PlayerController.TakeHit` (`info.source`). **A new boss attack needs its own `HitDebug` call** next to its hit test to appear.
+- **Online**: the clock is disabled (one shared world clock), and attack volumes only show on the host, which runs the bosses.
+- Also fixed: `TimeDirector` now captures the base physics step once, so reloading a stage during slow motion no longer keeps a shortened `fixedDeltaTime`.
+
 ## 00000000000000000000000000000000000. PvP: Team Fight, Free for All and Duel, in rounds or first to 10
 
 **Update (same day, your feedback):**

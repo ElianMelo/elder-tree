@@ -29,7 +29,7 @@ namespace ElderTree.UI
 
         public static HUD Instance { get; private set; }
         /// <summary>Any menu that takes the cursor and pauses the game (pause, level select or F1 debug).</summary>
-        public bool MenuOpen => PauseOpen || DebugMenuOpen || LevelSelectOpen;
+        public bool MenuOpen => PauseOpen || DebugMenuOpen || LevelSelectOpen || ReportOpen;
         public bool PauseOpen => pauseRoot != null && pauseRoot.style.display == DisplayStyle.Flex;
         public bool TitleShowing { get; private set; }
         [Header("Title card (per scene)")]
@@ -64,6 +64,7 @@ namespace ElderTree.UI
             if (Instance == this) Instance = null;
             Settings.Changed -= OnSettingsChanged;
             Pvp.Killed -= OnPvpKilled;
+            Dev.HitDebug.Toggled -= OnOverlayToggled;
         }
 
         Settings.HintsMode hintsPref;
@@ -115,6 +116,8 @@ namespace ElderTree.UI
             BuildMasks();
             BuildTitle();
             BuildLevelSelect();
+            BuildOverlay();
+            BuildReport();
             hintsPref = Settings.ControlHints;
             SetHints(HintsHere);
             Settings.Changed += OnSettingsChanged;
@@ -292,6 +295,7 @@ namespace ElderTree.UI
             TickMaskMarks();
             TickLevelSelect();
             TickDebugMenu(dt);
+            TickOverlay();
             TickMasks(dt);
             TickPause();
             TickTitle(dt);
