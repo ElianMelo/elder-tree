@@ -22,6 +22,8 @@ namespace ElderTree.UI
             l.AddValue("Control hints", () => Settings.HintsModeName(Settings.ControlHints),
                 d => Settings.ControlHints = (Settings.HintsMode)(((int)Settings.ControlHints + d + 3) % 3),
                 "Where the control list shows when a stage begins: only in the training grounds, on every stage, or nowhere. The Help button always brings it up.");
+            l.AddValue("Show HUD", () => OnOff(Settings.ShowHud), _ => Settings.ShowHud = !Settings.ShowHud,
+                "Health, stamina and mana, equipment, masks, the boss bar, enemy bars and markers. Menus, control hints and cinematics still show.");
             l.AddValue("Camera shake", () => Pct(Settings.ShakeScale), d => Settings.ShakeScale = Mathf.Clamp(Settings.ShakeScale + d * 0.1f, 0f, 1.5f),
                 "How hard impacts, stomps and explosions shake the camera.");
 

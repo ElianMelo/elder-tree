@@ -35,6 +35,8 @@ namespace ElderTree
         // game
         public static IntroMode IntroCinematics = IntroMode.FirstMeeting;
         public static HintsMode ControlHints = HintsMode.TrainingOnly;
+        /// <summary>The in-play HUD (bars, equipment, boss bar, markers). Menus, hints and cinematics always show.</summary>
+        public static bool ShowHud = true;
 
         /// <summary>Where the control list shows on arrival (the Help button always toggles it).</summary>
         public enum HintsMode { TrainingOnly, EveryStage, Off }
@@ -89,6 +91,7 @@ namespace ElderTree
                 ShakeScale = PlayerPrefs.GetFloat("eldertree.shake", 1f);
                 IntroCinematics = (IntroMode)Mathf.Clamp(PlayerPrefs.GetInt("eldertree.intros", 0), 0, 2);
                 ControlHints = (HintsMode)Mathf.Clamp(PlayerPrefs.GetInt("eldertree.hintsmode", 0), 0, 2);
+                ShowHud = PlayerPrefs.GetInt("eldertree.showhud", 1) == 1;
             }
             Push();
         }
@@ -111,6 +114,7 @@ namespace ElderTree
             PlayerPrefs.SetFloat("eldertree.shake", ShakeScale);
             PlayerPrefs.SetInt("eldertree.intros", (int)IntroCinematics);
             PlayerPrefs.SetInt("eldertree.hintsmode", (int)ControlHints);
+            PlayerPrefs.SetInt("eldertree.showhud", ShowHud ? 1 : 0);
             PlayerPrefs.Save();
             Push();
             Changed?.Invoke();
@@ -122,7 +126,7 @@ namespace ElderTree
             CameraSensitivity = 1f; InvertY = false; Rumble = true; CameraDistance = CameraDistanceDefault; WheelZoom = true;
             MasterVolume = 0.9f; SfxVolume = 1f; MusicVolume = 1f; AmbienceVolume = 1f; FootstepVolume = 1f;
             PsxEffect = true; Pixelation = true; ShakeScale = 1f;
-            IntroCinematics = IntroMode.FirstMeeting; ControlHints = HintsMode.TrainingOnly;
+            IntroCinematics = IntroMode.FirstMeeting; ControlHints = HintsMode.TrainingOnly; ShowHud = true;
             Apply();
         }
 

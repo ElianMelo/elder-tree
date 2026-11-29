@@ -45,6 +45,8 @@ namespace ElderTree.UI
         VisualElement reticle, statusBox, equipBox, equipName;
         Label hintsTitle;
         VisualElement hintsBox, hintsList;
+        /// <summary>The in-play HUD, hidden as one by the Show HUD option (each piece keeps its own show/hide logic).</summary>
+        VisualElement hudLayer;
         float hintsShownAt;
         bool hintsExpanded = true;
         PlayerInputReader input;
@@ -83,9 +85,31 @@ namespace ElderTree.UI
         /// <summary>The Control hints option was changed in a menu: show or hide the list right away.</summary>
         void OnSettingsChanged()
         {
+            ApplyHudVisible();
             if (hintsBox == null || Settings.ControlHints == hintsPref) return;
             hintsPref = Settings.ControlHints;
             SetHints(HintsHere);
+        }
+
+        void ApplyHudVisible()
+        {
+            if (hudLayer != null) hudLayer.style.display = Settings.ShowHud ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        /// <summary>
+        /// Gathers the in-play HUD into one full-screen layer (at the status bars' place in the stack, so it stays
+        /// under the menus) for the Show HUD option. Hints, banners, the title, death screen, fades, cinematic bars,
+        /// PvP calls and every menu stay outside it.
+        /// </summary>
+        void BuildHudLayer()
+        {
+            hudLayer = El("hud-layer");
+            hudLayer.style.position = Position.Absolute;
+            hudLayer.style.left = 0; hudLayer.style.top = 0; hudLayer.style.right = 0; hudLayer.style.bottom = 0;
+            root.Insert(root.IndexOf(statusBox), hudLayer);
+            foreach (var e in new[] { statusBox, equipBox, equipName, reticle, crosshair, enemyLayer, bossBox, partyRoot, plateLayer, markLayer, maskBar })
+                if (e != null) hudLayer.Add(e);
+            ApplyHudVisible();
         }
 
         void Start()
@@ -118,6 +142,7 @@ namespace ElderTree.UI
             BuildLevelSelect();
             BuildOverlay();
             BuildReport();
+            BuildHudLayer();
             hintsPref = Settings.ControlHints;
             SetHints(HintsHere);
             Settings.Changed += OnSettingsChanged;
