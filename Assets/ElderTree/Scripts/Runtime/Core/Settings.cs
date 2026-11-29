@@ -17,6 +17,11 @@ namespace ElderTree
         public static float CameraSensitivity = 1f;
         public static bool InvertY;
         public static bool Rumble = true;
+        /// <summary>Free-look orbit radius (metres). Set from the options or the mouse wheel.</summary>
+        public static float CameraDistance = CameraDistanceDefault;
+        public const float CameraDistanceMin = 2.4f, CameraDistanceMax = 9f, CameraDistanceDefault = 4.6f;
+        /// <summary>Mouse wheel changes <see cref="CameraDistance"/> when not locked on.</summary>
+        public static bool WheelZoom = true;
         // audio
         public static float MasterVolume = 0.9f;
         public static float SfxVolume = 1f;
@@ -72,6 +77,8 @@ namespace ElderTree
                 CameraSensitivity = PlayerPrefs.GetFloat("eldertree.sens", 1f);
                 InvertY = PlayerPrefs.GetInt("eldertree.invert", 0) == 1;
                 Rumble = PlayerPrefs.GetInt("eldertree.rumble", 1) == 1;
+                CameraDistance = Mathf.Clamp(PlayerPrefs.GetFloat("eldertree.camdist", CameraDistanceDefault), CameraDistanceMin, CameraDistanceMax);
+                WheelZoom = PlayerPrefs.GetInt("eldertree.wheelzoom", 1) == 1;
                 MasterVolume = PlayerPrefs.GetFloat("eldertree.vol", 0.9f);
                 SfxVolume = PlayerPrefs.GetFloat("eldertree.sfx", 1f);
                 MusicVolume = PlayerPrefs.GetFloat("eldertree.music", 1f);
@@ -92,6 +99,8 @@ namespace ElderTree
             PlayerPrefs.SetFloat("eldertree.sens", CameraSensitivity);
             PlayerPrefs.SetInt("eldertree.invert", InvertY ? 1 : 0);
             PlayerPrefs.SetInt("eldertree.rumble", Rumble ? 1 : 0);
+            PlayerPrefs.SetFloat("eldertree.camdist", CameraDistance);
+            PlayerPrefs.SetInt("eldertree.wheelzoom", WheelZoom ? 1 : 0);
             PlayerPrefs.SetFloat("eldertree.vol", MasterVolume);
             PlayerPrefs.SetFloat("eldertree.sfx", SfxVolume);
             PlayerPrefs.SetFloat("eldertree.music", MusicVolume);
@@ -110,11 +119,18 @@ namespace ElderTree
         /// <summary>Every option back to its default (display mode and resolution are left alone), saved and pushed.</summary>
         public static void ResetDefaults()
         {
-            CameraSensitivity = 1f; InvertY = false; Rumble = true;
+            CameraSensitivity = 1f; InvertY = false; Rumble = true; CameraDistance = CameraDistanceDefault; WheelZoom = true;
             MasterVolume = 0.9f; SfxVolume = 1f; MusicVolume = 1f; AmbienceVolume = 1f; FootstepVolume = 1f;
             PsxEffect = true; Pixelation = true; ShakeScale = 1f;
             IntroCinematics = IntroMode.FirstMeeting; ControlHints = HintsMode.TrainingOnly;
             Apply();
+        }
+
+        /// <summary>Saves only the camera distance (the wheel changes it outside the options screen).</summary>
+        public static void SaveCameraDistance()
+        {
+            PlayerPrefs.SetFloat("eldertree.camdist", CameraDistance);
+            PlayerPrefs.Save();
         }
 
         static void Push()

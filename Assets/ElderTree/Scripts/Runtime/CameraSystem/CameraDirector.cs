@@ -29,6 +29,11 @@ namespace ElderTree.CameraSystem
         public float baseFov = 52f;
         public float sprintFovAdd = 5f;
 
+        [Header("Zoom (Settings.CameraDistance; mouse wheel in free look)")]
+        [Tooltip("Metres of orbit radius per wheel notch.")]
+        public float zoomStep = 0.55f;
+        public float zoomSmooth = 0.12f;
+
         [Header("Lock-on")]
         public float lockYawSmooth = 0.13f;
         public float lockPitchSmooth = 0.2f;
@@ -72,6 +77,8 @@ namespace ElderTree.CameraSystem
         /// <summary>Bow aim while locked on: the hand-steered lead offset (degrees).</summary>
         public Vector2 AimLead => aimLead;
         bool wasAiming;
+        float zoomRadius, zoomVel;
+        bool zoomDirty;
 
         void Awake()
         {
@@ -80,12 +87,17 @@ namespace ElderTree.CameraSystem
             if (orbit)
             {
                 baseRadius = orbit.Radius;
+                zoomRadius = Settings.CameraDistance;
                 // the director clamps per mode; the orbit itself must allow the steeper aim pitch
                 orbit.VerticalAxis.Range = new Vector2(Mathf.Min(minPitch, aimMinPitch), Mathf.Max(maxPitch, aimMaxPitch));
             }
         }
 
-        void OnDestroy() { if (Instance == this) Instance = null; }
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+            if (zoomDirty) Settings.SaveCameraDistance();
+        }
 
         void Start()
         {
@@ -190,6 +202,18 @@ namespace ElderTree.CameraSystem
             float yaw = orbit.HorizontalAxis.Value;
             float pitch = orbit.VerticalAxis.Value;
 
+            // ---- camera distance: the option, also moved by the wheel whenever not locked on (locked on, the
+            // wheel switches targets instead). Always drained so a scroll made while locked or paused doesn't land
+            // later. The distance carries into lock-on; the bow's over-the-shoulder radius overrides it while aiming.
+            float scroll = input != null ? input.ConsumeScroll() : 0f;
+            if (scroll != 0f && Settings.WheelZoom && !paused && locked == null && input.GameplayEnabled)
+            {
+                Settings.CameraDistance = Mathf.Clamp(Settings.CameraDistance - scroll * zoomStep, Settings.CameraDistanceMin, Settings.CameraDistanceMax);
+                zoomDirty = true;
+            }
+            if (zoomDirty && Mathf.Abs(scroll) < 0.001f && Mathf.Abs(zoomVel) < 0.01f) { Settings.SaveCameraDistance(); zoomDirty = false; }
+            zoomRadius = Mathf.SmoothDamp(zoomRadius, Settings.CameraDistance, ref zoomVel, zoomSmooth, Mathf.Infinity, dt);
+
             // over-the-shoulder offset, applied after smoothing so it turns rigidly with the view
             Vector3 camRight = Quaternion.Euler(0f, yaw, 0f) * Vector3.right;
             followPivot.position = pivotBase + (camRight * aimShoulder.x + Vector3.up * aimShoulder.y) * aw;
@@ -279,7 +303,7 @@ namespace ElderTree.CameraSystem
 
             orbit.HorizontalAxis.Value = Mathf.Repeat(yaw + 180f, 360f) - 180f;
             orbit.VerticalAxis.Value = Mathf.Clamp(pitch, Mathf.Lerp(minPitch, aimMinPitch, aw), Mathf.Lerp(maxPitch, aimMaxPitch, aw));
-            if (baseRadius > 0f) orbit.Radius = Mathf.Lerp(baseRadius, aimRadius, aw) + focusZoom * fw;
+            if (baseRadius > 0f) orbit.Radius = Mathf.Lerp(zoomRadius, aimRadius, aw) + focusZoom * fw;
 
             // ---- FOV (sprint widening, aim zoom tightening with the draw, punch kicks that spring back)
             fovKick = Mathf.SmoothDamp(fovKick, 0f, ref fovKickVel, 0.12f, Mathf.Infinity, dt);

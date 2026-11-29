@@ -46,6 +46,7 @@ namespace ElderTree.InputHandling
             new Entry { label = "Move left", kbm = K("Move", part: "left"), padFixed = () => "L-Stick" },
             new Entry { label = "Move right", kbm = K("Move", part: "right"), padFixed = () => "L-Stick" },
             new Entry { label = "Camera", kbmFixed = () => "Mouse", padFixed = () => "R-Stick" },
+            new Entry { label = "Camera distance", kbmFixed = () => Settings.WheelZoom ? "Wheel" : "Options", padFixed = () => "Options" },
             new Entry { label = "Light attack", kbm = K("Light"), pad = P("Light") },
             new Entry { label = "Heavy attack", kbmFixed = () => $"{Key("Modifier", false)} + {Key("Light", false)}", pad = P("Heavy") },
             new Entry { label = "Heavy / special modifier", kbm = K("Modifier"), padFixed = () => "—" },

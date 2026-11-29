@@ -29,6 +29,11 @@ namespace ElderTree.UI
             l.AddValue("Camera sensitivity", () => Settings.CameraSensitivity.ToString("0.0", CultureInfo.InvariantCulture),
                 d => Settings.CameraSensitivity = Mathf.Clamp(Settings.CameraSensitivity + d * 0.1f, 0.2f, 3f),
                 "Turning speed of the camera, for the mouse and the right stick.");
+            l.AddValue("Camera distance", () => Settings.CameraDistance.ToString("0.0", CultureInfo.InvariantCulture) + " m",
+                d => Settings.CameraDistance = Mathf.Clamp(Mathf.Round((Settings.CameraDistance + d * 0.2f) * 5f) / 5f, Settings.CameraDistanceMin, Settings.CameraDistanceMax),
+                "How far the camera sits behind you. The mouse wheel changes it too, unless it is turned off below.");
+            l.AddValue("Mouse wheel zoom", () => OnOff(Settings.WheelZoom), _ => Settings.WheelZoom = !Settings.WheelZoom,
+                "Scroll to move the camera in or out when not locked on. Locked on, the wheel always switches targets.");
             l.AddValue("Invert vertical", () => OnOff(Settings.InvertY), _ => Settings.InvertY = !Settings.InvertY,
                 "Push up to look down.");
             l.AddValue("Controller vibration", () => OnOff(Settings.Rumble), _ => Settings.Rumble = !Settings.Rumble,

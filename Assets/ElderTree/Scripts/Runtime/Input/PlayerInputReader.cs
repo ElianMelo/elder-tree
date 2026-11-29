@@ -50,6 +50,7 @@ namespace ElderTree.InputHandling
         float stickSwitchCooldown;
         float mouseSwitchAccum, mouseSwitchTimer;
         int pendingSwitch;
+        float pendingScroll;
         bool lockOnPressed, pausePressed, helpPressed;
         Coroutine rumbleRoutine;
         Vector2 lastNav;
@@ -108,16 +109,27 @@ namespace ElderTree.InputHandling
             walk.performed += _ => walkToggle = !walkToggle;
             switchTarget.performed += ctx =>
             {
-                // mouse scroll arrives here as discrete y steps
+                // mouse scroll: read in notches, whatever the platform/Input System scaling
                 if (ctx.control.device is Mouse)
                 {
-                    var v = ctx.ReadValue<Vector2>();
-                    if (Mathf.Abs(v.y) > 0.01f) pendingSwitch = v.y > 0 ? -1 : 1;
+                    float notches = ScrollNotches(ctx.control);
+                    if (Mathf.Abs(notches) > 0.05f) pendingSwitch = notches > 0 ? -1 : 1;
+                    pendingScroll += notches;   // free look: the camera reads the same wheel as zoom
                 }
             };
 
             foreach (var a in actions)
                 a.performed += ctx => NoteDevice(ctx.control.device);
+        }
+
+        /// <summary>Wheel movement in notches (+ = forward). Reads the raw control, not the binding's processors:
+        /// with uniform scroll deltas (Input System 1.8+ default) a notch is 1, with platform-specific deltas it is 120 on Windows.</summary>
+        static float ScrollNotches(InputControl control)
+        {
+            float y = control is UnityEngine.InputSystem.Controls.Vector2Control v2 ? v2.ReadValue().y
+                    : control is UnityEngine.InputSystem.Controls.AxisControl ax ? ax.ReadValue() : 0f;
+            bool uniform = InputSystem.settings.scrollDeltaBehavior == InputSettings.ScrollDeltaBehavior.UniformAcrossAllPlatforms;
+            return uniform ? y : y / 120f;
         }
 
         void OnEnable()
@@ -260,7 +272,7 @@ namespace ElderTree.InputHandling
         /// <summary>Use-item (potion) press: X / R.</summary>
         public bool ConsumeUseItem() => Consume(ref itemAt, bufferWindow * 0.6f);
         public bool HasBufferedUseItem => Peek(itemAt, bufferWindow * 0.6f);
-        public void ClearAll() { lightAt = heavyAt = skillAt = dodgeAt = jumpAt = fireAt = itemAt = -99;lockOnPressed = false; pendingSwitch = 0; pendingMask = -1; }
+        public void ClearAll() { lightAt = heavyAt = skillAt = dodgeAt = jumpAt = fireAt = itemAt = -99;lockOnPressed = false; pendingSwitch = 0; pendingScroll = 0f; pendingMask = -1; }
 
         /// <summary>Mask slot pressed this frame or earlier (0-3), or -1.</summary>
         public int ConsumeMaskSlot() { int v = pendingMask; pendingMask = -1; return v; }
@@ -269,6 +281,8 @@ namespace ElderTree.InputHandling
         public bool ConsumePause() { bool v = pausePressed; pausePressed = false; return v; }
         public bool ConsumeHelp() { bool v = helpPressed; helpPressed = false; return v; }
         public int ConsumeSwitchTarget() { int v = pendingSwitch; pendingSwitch = 0; return v; }
+        /// <summary>Mouse wheel notches since the last call (+ = wheel forward).</summary>
+        public float ConsumeScroll() { float v = pendingScroll; pendingScroll = 0f; return v; }
 
         // ------------------------------------------------------------------ UI
         /// <summary>Discrete menu navigation with key-repeat (unscaled).</summary>
