@@ -1,6 +1,6 @@
 # Handoff — Elder Tree soulslike slice
 
-## 0000000000000000000000000000000000000. Hunt maps (Monster Hunter style), starting with the Fairy: "Starlit Hollows"
+## 44. Hunt maps (Monster Hunter style), starting with the Fairy: "Starlit Hollows"
 
 **Update (your feedback, same map kept):** the terrain and scenery are unchanged (a rebuild reproduces all 1881 scenery objects in the same places); only the creatures were rebalanced.
 - **Health bars over creatures**: a small bar floats over a creature's head while it's hunting you, for 5 s after you hit it, while locked on, or when it's hurt and within 12 m. It hides behind walls and shrinks with distance. Hostiles have red bars; neutral creatures have pale ones. Code: `UI/HUD.CreatureBars.cs`.
@@ -64,7 +64,7 @@ Your brief: instead of starting straight in the boss fight, a level is a set of 
 6. Next maps: Crocodile, Shark and Druid can follow the same pattern (JSON layout, `IHuntBoss` on the boss, builder). Which one next?
 7. Building 9o also rewrites `M_CaveSky.mat` (the moon direction now matches the new map's moon hole) and `CavePostProfile.asset`. Both are shared with the old grotto, so its sky moon moved slightly.
 
-## 000000000000000000000000000000000000. F3 debug overlay: hitboxes and a debug clock
+## 43. F3 debug overlay: hitboxes and a debug clock
 
 **F3** toggles it in any stage (it survives a stage reload; closing it resets the clock).
 - **Shown**: boss hurtboxes (cyan, the `Hurtbox` colliders), solid boss body colliders (grey), the player's body capsule plus the two points boss tests read (green: a cross at the feet for boxes and rings, a smaller one 0.9 m up for limb/tail capsules), and **while a boss attacks, the exact volume that blow tests** (orange, with the move name). It turns **red with "HIT"** when it lands, and fades out over ~0.5 s so one-frame blows (landings, blasts, stomps) stay readable. Lines are drawn through bodies, at screen resolution above the PSX render.
@@ -76,7 +76,7 @@ Your brief: instead of starting straight in the boss fight, a level is a set of 
 - **Online**: the clock is disabled (one shared world clock), and attack volumes only show on the host, which runs the bosses.
 - Also fixed: `TimeDirector` now captures the base physics step once, so reloading a stage during slow motion no longer keeps a shortened `fixedDeltaTime`.
 
-## 00000000000000000000000000000000000. PvP: Team Fight, Free for All and Duel, in rounds or first to 10
+## 42. PvP: Team Fight, Free for All and Duel, in rounds or first to 10
 
 **Update (same day, your feedback):**
 - **Names**: the CO-OP and PVP pages have **YOUR NAME** and **LOBBY NAME** fields. Select a row to type, Enter or leaving the field keeps it, Esc puts the old name back. Both are saved between runs (`eldertree.online.name` / `eldertree.online.lobby`). Left empty, they fall back to your online-services name and to "‹name›'s grove/arena". You can rename yourself in the browser, a party, a lobby, or between matches, and everyone sees it at once. The host can rename a running lobby: players inside see it at once, and the browser shows it on its next refresh. Names are plain text (no `<` `>`), up to 16 characters for a player and 32 for a lobby. Code: `Net/CoopSession.Names.cs`, `Net/CoopMenu.Names.cs`; messages `LobbyName` (7), `Rename` (41), `SetLobbyName` (42).
@@ -121,7 +121,7 @@ Command line: `ElderTree.exe -pvpTest host -coopProfile p1 -coopPlayers 2 -coopS
 - Not tested with real hands on a controller yet (the tests strike through code), nor with 3–4 players. Free for All and the 4-player team split are untested.
 - Questions: are 80% damage and the 40% per-hit cap right? Should masks be allowed, or should there be a "no masks" rule? (Answered: no round time limit; First to N is selectable; downed players can't be struck.)
 
-## 0000000000000000000000000000000000. Mask pickups: the right mask, a bigger drop, and nobody leaves without it
+## 41. Mask pickups: the right mask, a bigger drop, and nobody leaves without it
 
 **The bug.** Every boss dropped a pickup showing the **Crocodile** mask: `MaskPickup.prefab` had `CrocMask.fbx` baked in. The prefab now has an empty `Model/Mesh` slot and `MaskPickup.Setup` puts the dropped mask's own `MaskData.maskModel` there.
 
@@ -155,7 +155,7 @@ Command line: `ElderTree.exe -pvpTest host -coopProfile p1 -coopPlayers 2 -coopS
 - The croc body's mask now floats ~0.34 m in front of its eyes to clear the snout; the alternative is a mask pushed up onto the brow.
 - Should the beam stay this tall, or shorten once you're close?
 
-## 000000000000000000000000000000000. Online co-op (up to 4 players): FishNet over Unity Relay
+## 40. Online co-op (up to 4 players): FishNet over Unity Relay
 
 **What you get.** Main menu → **CO-OP**: host a party, join by code, or pick an open party from the list. In the party room the host presses **Begin the Vote**; everyone lands on the vote screen (every stage + Random + Leave). The first vote starts a **15 s** countdown; everyone voting the same thing goes at once (all Random → a random boss stage); at zero the most-voted option wins, ties and Random are drawn. A travel card plays and everyone loads in together. After a victory each player collects their own mask; once everyone is done the party returns to the vote.
 
@@ -187,7 +187,7 @@ Command line: `ElderTree.exe -pvpTest host -coopProfile p1 -coopPlayers 2 -coopS
 - Lobby closes while the party is in a stage; joining is allowed in the party room and during the vote. No host migration: the host leaving ends the party.
 - Questions: are +70% health / +16% aggression right? Should the dead respawn mid-fight (e.g. after 30 s) instead of spectating? Should the vote also offer training-yard "warm up"?
 
-## 00000000000000000000000000000000. The Shark's intro cinematic: in from the open sea, two breaches, onto the dock
+## 39. The Shark's intro cinematic: in from the open sea, two breaches, onto the dock
 
 Same system as the other three: it plays once per save, the first time you reach `Beach_Shark`. Skip and replay work the same way (see the Fairy's section). All four bosses now have one.
 
@@ -243,7 +243,7 @@ Gizmos draw the swim curves (blue), the leaps (orange) and the landing footprint
 - **The slow motion** at the top of the spinner uses `TimeDirector.SlowMo`, so it affects everything, including the sounds' timing.
 - **In the fight:** a spin leap knocked the AutoPilot's idle player into the hole at (−10, −6) a few seconds in. That's the existing hole mechanic. It's more likely now that the Shark fights on top of the deck.
 
-## 0000000000000000000000000000000. The Crocodile's intro cinematic: an aircraft's departure
+## 38. The Crocodile's intro cinematic: an aircraft's departure
 
 Same system as the Fairy's and the Druid's: it plays once per save, the first time you reach `Swamp_Crocodile`. Skip and replay work the same way (see the Fairy's section).
 
@@ -307,7 +307,7 @@ Gizmos show the parked plane, the runway and the first turn. Move the markers to
 - **Engine-start frames:** seen from up behind the tail, the box-cell wing fills a lot of the frame. The prop and smoke read, but small.
 - **The torch moves:** if you'd rather keep the old torch spots, move `Park` / `LineUp` instead and re-run `7a`.
 
-## 000000000000000000000000000000. The Druid's intro cinematic: out of the forest, through the trees, and a roar
+## 37. The Druid's intro cinematic: out of the forest, through the trees, and a roar
 
 Same system as the Fairy's: it plays once per save, the first time you reach `Forest_Druid`. The skip and replay controls are the same as hers (see below).
 
@@ -372,7 +372,7 @@ On later visits it starts as the Druid left it: trees leaning, a stump, the halv
 - **First shot:** it is hazy, because the clearing's god-ray haze sits between you and the lair. Only the eyes and the face read.
 - **Rebuild churn:** `9h` rebuilt the forest scene from scratch, which re-serialises `Forest_Druid.unity` and `ForestPostProfile.asset`. The diff is huge but the content is the same, apart from the lair and the cleared lane.
 
-## 00000000000000000000000000000. Boss intro cinematics (first meeting only), starting with the Fairy's ballet
+## 36. Boss intro cinematics (first meeting only), starting with the Fairy's ballet
 
 **When it plays:** the first time you reach a boss's stage, after the title card. It plays **once per save** (`Progress.IntroSeen`, PlayerPrefs key `ElderTree.Bosses.IntroSeen`) and is marked as seen as soon as it starts. Retries after a death and later visits skip it and the boss makes its usual entrance. Summoning from the pause / F1 menu never plays it. **Skip:** A / Enter or B / Esc after 1.2 s (a quick dip to black). **Replay:** F1 → World → "Boss intro cinematics → Forget", or the AutoPilot command `forgetintros`, then reload the stage.
 
@@ -415,7 +415,7 @@ Music: `music_harp_peaceful_loop` (the cutscene's own track). Moon sting: `cinem
 - **Not heard by ear:** the harp track and the sting.
 - **Accidental skips:** skip shares A with dismissing the title card. If you skip by accident, raise `BossCinematic.skipAfter` (MaskCinematic uses 2.5 s).
 
-## 0000000000000000000000000000. The Fairy's arena: "Starlit Grotto"
+## 35. The Fairy's arena: "Starlit Grotto"
 
 Based on your three reference paintings (the tall tiered mushrooms under a starry sky, the mushroom houses with lit windows, the spotted caps along a glowing path). The **Fairy** now has her own stage: `Scenes/Cave_Fairy.unity`, built by `Elder Tree/9j` (art: `9i`, props: `Tools/Blender/build_cave.py`). The boss select sends her there instead of the training yard, owning the Fairy Mask now counts as having felled her (`maskId = "fairy"`), and her portrait was re-shot in the grotto.
 
@@ -498,7 +498,7 @@ Based on your three reference paintings (the tall tiered mushrooms under a starr
 - **Not seen in motion:** the gnomes fleeing, the frogs hopping, the drip rings. Only stills were checked.
 - **Victory → select** wasn't re-run for this stage (same `BossArena` code as the other arenas).
 
-## 000000000000000000000000000. Fairy Mask (Fairy reward)
+## 34. Fairy Mask (Fairy reward)
 
 **Reward:** felling the Fairy drops the **Fairy Mask** (`FairyBoss.rewardMask`, set by `PlaceFairyMaskSet`). The first pickup plays the usual cinematic, here in pale blue and rose pink, then the **FAIRY MASK** card with the controls. Afterwards it lives in **slot 4 / D-pad ←**, the last free slot.
 
@@ -539,7 +539,7 @@ Based on your three reference paintings (the tall tiered mushrooms under a starr
 - **AutoPilot note:** `wear fairy` right after the title card was undone by the start-up sequence. It works a moment later.
 - **Question:** should the chakram be throwable again before it returns (recalling it)?
 
-## 00000000000000000000000000. Boss: Fairy (hovering fae, ranged, flees when you close in)
+## 33. Boss: Fairy (hovering fae, ranged, flees when you close in)
 
 **Start it:** pause menu → **Summon Fairy** (under Summon Druid), F1 → row 4, or the boss select's **bottom** slot. She fights in the training yard via `SceneFlow.PendingBoss` until she gets a stage of her own. She drifts down out of the sky some way in front of you, then opens her arms and wings.
 
@@ -613,7 +613,7 @@ Stats on the prefab: 2,200 HP, poise 90 (arrows break it well), arena radius 15 
 - **When she lies dead, her folded wings dip a little into the ground.**
 - **Questions:** (1) Should she drop a mask (a fairy form with hover and mote casting)? (2) Does she get her own stage next, like the other three?
 
-## 0000000000000000000000000. The Druid's arena: "Verdant Cathedral"
+## 32. The Druid's arena: "Verdant Cathedral"
 
 Based on your six references (the samaúma trunks, the canopy from above, the buttressed kapok, the treehouse at sunrise, the tree ferns). **Druid** now has its own stage: `Scenes/Forest_Druid.unity`, built by `Elder Tree/9h` (art: `9g`, props: `Tools/Blender/build_forest.py`). The boss select sends the Druid there instead of the training yard, and its portrait was re-shot in the new arena (sunlit face against the forest).
 
@@ -664,7 +664,7 @@ Based on your six references (the samaúma trunks, the canopy from above, the bu
 - **The Druid can walk a few metres past the stones** when you stand at the wall (its limit follows you, as in the yard). Bushes have no colliders, so it wades through them.
 - **Victory → select** wasn't re-run for this stage (same `BossArena` code as the other arenas).
 
-## 000000000000000000000000. Holes in the Shark's dock
+## 31. Holes in the Shark's dock
 
 Six **rotten holes** are broken through the Bleached Atoll deck. Step into one and you drop into the sea: a splash (sound: Gamemaster `water_splash_object_body`, new `Sfx.WaterSplash` appended to the enum), the screen dips to black for a moment, and you're put back on the **last solid spot you stood on**, facing away from the hole, minus **90 HP** (~15%) with a light flinch. A fall can kill you if you're that low.
 - **Rolling doesn't save you:** it goes through the new `PlayerController.TakeHazardDamage`, which ignores i-frames and the guard.
@@ -683,7 +683,7 @@ Six **rotten holes** are broken through the Bleached Atoll deck. Step into one a
   - **Holding forward after a respawn walks you back in:** you respawn facing away from the hole, but movement follows the camera. Freezing movement for a moment after the respawn would prevent it.
   - **The Shark doesn't use the holes yet.** It could, for example, erupt out of them.
 
-## 00000000000000000000000. The Shark's arena: "Bleached Atoll"
+## 30. The Shark's arena: "Bleached Atoll"
 
 Based on your five references (the ipe boardwalk, the rope-railed pier, the lake docks, the palm beach and the dune path). **Shark** now has its own stage: `Scenes/Beach_Shark.unity`, built by `Elder Tree/9f` (art: `9e`, props: `Tools/Blender/build_beach.py`). The boss select sends Shark there instead of the training yard, and its portrait was re-shot in the new arena.
 
@@ -734,7 +734,7 @@ Based on your five references (the ipe boardwalk, the rope-railed pier, the lake
 - **Victory → select** wasn't re-run for this stage (same `BossArena` code as the swamp).
 - **Not checked by eye:** the crab gait and the gull wingbeat close up.
 
-## 0000000000000000000000. Swamp lights: dimmer, spread out, lanterns in the trees
+## 29. Swamp lights: dimmer, spread out, lanterns in the trees
 
 - **Dimmer:** torches 12 → 8 (range 10), burn barrels 9 → 6, floodlights 48 → 34, searchlights 90 → 70.
 - **Spread:** the 10 torches now alternate between the ring (r ≈ 15.5) and the middle of the clearing (r ≈ 11–12.5) instead of sitting in one ring, and none lands in a pool.
@@ -745,14 +745,14 @@ Based on your five references (the ipe boardwalk, the rope-railed pier, the lake
 - Play mode: ~113 fps in the editor, 0 errors. Shots: `Docs/Screenshots/35_swamp_lanterns_play.png`, `36_swamp_lanterns_views.png`.
 - **Debug: F2** in any arena (also while paused or with the F1 menu open) fades straight to the boss select screen (`HUD.Debug.cs`). The F1 menu footer lists it.
 
-## 000000000000000000000. Swamp feedback: steady puddles, a closed-in forest, clouds
+## 28. Swamp feedback: steady puddles, a closed-in forest, clouds
 
 - **Flickering puddles:** three causes, all fixed. The lily pads floated only 1 cm above the water plane, so they z-fought; they're now 4.5 cm up. The water quad was PSX vertex-snapped, while the ground snaps differently, so the shoreline swam; the water no longer snaps. The shore grazed the water level; `SwampHeight` now keeps the ground at least 9 cm above or below the water (`WaterLevel` = -0.14). On top of that, the lowest ground-fog shell sits above the dry mud (0.06 m) with a wider soft fade, and the duckweed no longer thins out right at the pool edge.
 - **View beyond the swamp:** a second, denser treeline (150 cypresses in total, r 36–64 m, scaled 1.15–1.7). There are also **190 underbrush thickets** (`SwampBush_A/B`, new in `build_swamp.py`: leaf clumps at eye height plus reeds) filling the gaps between trunks, and the far banks now rise 4.5 m. The north stays low (short cypresses only) so the moon still shows over the camp. Unity fog went up slightly (0.017). Play mode: ~123 fps in the editor, 0 errors.
 - **Clouds:** `NightSky.shader` has a new **cloud deck** (`_CloudLayer`, `_CloudCover`, `_CloudScale`, `_CloudSpeed`, `_CloudLitColor`) over the whole dome. It drifts slowly, is ragged at the edges, crosses in front of the moon, and the edges facing the moon get a silver lining. Elsewhere the clouds show as dark masses against a slightly lifted green zenith. It's off by default, so the training yard's sky is unchanged.
 - Shots: `Docs/Screenshots/33_swamp_closed_treeline.png`, `34_swamp_clouds.png`.
 
-## 00000000000000000000. Boss select (Megaman style) + the Crocodile's arena: "Drowned Garrison"
+## 27. Boss select (Megaman style) + the Crocodile's arena: "Drowned Garrison"
 
 **Flow.** The game now starts on **BossSelect** (build index 0). It's a 3×3 grid: the Elder Tree sits in the middle and leads to the training yard. Crocodile is top, Shark left, Druid right, and the five other slots are **SEALED** for future bosses. A boss you haven't felled shows only its **silhouette** (black with a sickly-green rim) and "? ? ?". Once it's felled, it shows its **in-game portrait** with a red FELLED tag. Choosing a boss plays a stage-intro band: the portrait slides in, the name types out, the epithet appears, then the screen fades into the arena. Controls are D-pad / stick / arrows / WASD to move (one step per push, repeats when held), A / Start / Enter / Space to confirm, or hover and click with the mouse.
 - **Crocodile** → `Swamp_Crocodile` (its own arena). **Shark / Druid** → the training yard `Arena`, with the boss summoned on arrival (`SceneFlow.PendingBoss`), until they get arenas of their own.
@@ -790,12 +790,12 @@ Based on your five references (the ipe boardwalk, the rope-railed pier, the lake
 - The arena has **no ambience of its own yet** (it uses the shared wind bed and music). Frogs and insects would need new `SoundPicks` (Gamemaster has swamp beds), but the rules say crickets were distracting, so I left it alone.
 - **Questions:** (1) Should felled bosses stay re-fightable from the select screen (they are now)? (2) Do you want the Shark and Druid to get their own arenas next, built the same way?
 
-## 0000000000000000000. F1 menu tabs, Druid sinks away when felled
+## 26. F1 menu tabs, Druid sinks away when felled
 
 - **F1 menu** (`HUD.Debug.cs`) now has tabs **Boss / Mask / World / Consumable**, switched with Q / E, LB / RB or Left / Right (`PlayerInputReader.TabLeftPressed / TabRightPressed`, the UI map's existing TabLeft / TabRight). 1-9 runs a row of the current tab; 0 = Despawn all on the Boss tab. Consumable has **Restore potion flasks** (`PlayerStats.RefillPotions`). The menu calls `BringToFront()` when it opens, so it draws above the mask bar, letterbox and every other HUD layer.
 - **Druid** (`DruidBoss.DeathRoutine`): after lying still for 3 s it sinks 9 m into the earth over 3.2 s (dust, falling leaves, deep rumble), then `ResetBoss()` takes it out of the arena. `sinkDepth` lowers both `Place` and the hull's keep-off-ground floor. Crocodile and Shark still leave their wrecks until the fight is reset.
 
-## 000000000000000000. Longer dodge i-frames + health potions
+## 25. Longer dodge i-frames + health potions
 
 - **I-frames:** roll 0.02–0.62 s (was 0.03–0.46, ~18 frames @30 fps instead of 13), backstep 0.02–0.36 s (was 0.02–0.26). `PlayerController.rollIFrames / backstepIFrames`, also on `Player.prefab`.
 - **Health potions** (`PlayerController.Potion.cs`, `PlayerStats.maxPotions = 5`, `potionHeal = 260` ≈ 42% of 620 HP). X / R (the existing `UseItem` action). Elden Ring flask rules: the potion is spent on the press, you keep walking at 60% walk speed, the heal lands at the gulp (`drinkHealAt` 0.5 of the clip). A hit before the gulp wastes it. A roll can cut in from 0.72, any action from 0.86. Death / revive refills (`RestoreAll`). Pressing with none left plays a dull knock and shakes the HUD slot.
@@ -804,7 +804,7 @@ Based on your five references (the ipe boardwalk, the rope-railed pier, the lake
 - **Audio:** new cue `Sfx.PotionDrink` = `Magic_Spells/potion_heal_flask_spell_01/02`, volume 0.6. **Not heard by ear yet.**
 - Tested with AutoPilot (tree and Shark forms): heal +260, walking 1.1 m/s while drinking, roll-cancel after the gulp, empty press. AutoPilot's log now prints `pot=`.
 
-## 00000000000000000. Druid Mask (Druid reward) + a lighter, leafier Druid
+## 24. Druid Mask (Druid reward) + a lighter, leafier Druid
 
 **Boss look (your call: light wood, more and lighter leaves, dark leaves as shadow).** This deliberately breaks ART_DIRECTION's "dark bark" rule for the Druid set only.
 - **Wood:** `T_DruidBark` is now pale, weathered ash/honey wood with brown furrows instead of black ones, a little moss and lichen. `T_DruidRoot` is a shade warmer.
@@ -843,7 +843,7 @@ Based on your five references (the ipe boardwalk, the rope-railed pier, the lake
 **Questions:**
 1. The control hints panel still says "Light attack / Heavy attack" in every form. Should the hints follow the form?
 
-## 0000000000000000. Boss: Druid (giant dryad, root feet, topple to hit the face)
+## 23. Boss: Druid (giant dryad, root feet, topple to hit the face)
 
 **Start it:** pause menu → **Summon Druid** (under Summon Shark), or F1 → row 3. It stands still at the arena edge like a tree with its arms raised, its eyes light up, it tears each root foot out of the dirt, then roars.
 
@@ -873,7 +873,7 @@ Stats on the prefab: 3,200 HP, footing 100, arena radius 15 m. Root hits deal 85
 
 **Not verified:** feel with a human on a pad (tell lengths, whether ~8 foot hits is the right count while dodging stomps), the sounds by ear, footing regen pacing, and walking over long distances (it's a slow giant: 2.4 m/s). **Known limits:** like the other bosses it walks through arena props. The grabbed player is a small dark shape inside a big dark fist at night, so it reads mostly through the camera and the squeeze shakes. The pause-menu text for **Shark** still says "three sneakered legs" from before its rework; I didn't touch it.
 
-## 000000000000000. Shark boss is a regular shark now (no legs, no sneakers)
+## 22. Shark boss is a regular shark now (no legs, no sneakers)
 
 - **Model** (`build_shark_boss.py`): the three legs and the sneakers are gone. It's a regular great shark: body, jaw, tail stock and caudal fin, flatter swept pectoral fins, and new small pelvic fins under the rear belly. 1,130 tris. The body was lowered 0.85 m (`DROP`), so it **swims through the air just above the dirt**: the body centre sits at 1.25 m and the belly floats about 0.4 m up. Its bites now land at the player's chest height.
 - **Prefab:** `SharkPivotHeight` 2.1 → 1.25, lock point lowered with it, leg hurtboxes removed, `burrowDepth` 3.15 → 2.3 (the fin breaks the surface by the same amount as before). The sneaker textures and materials are still built because the **Shark form** (player mask) still wears its blue running shoes.
@@ -882,7 +882,7 @@ Stats on the prefab: 3,200 HP, footing 100, arena radius 15 m. Root hits deal 85
 
 **Verified in play mode (AutoPilot, god mode):** the intro (fin, eruption, flop, roar), hovering stalk, bite, tail slam, leap and landing, stagger on its side and death lying flat all look right in screenshots. `BuildAll()` and play mode: 0 errors, 0 warnings. **Not verified:** the sprint and tornado on camera, and how the new hit heights feel on a pad.
 
-## 00000000000000. Audio layers, music, footsteps in every form
+## 21. Audio layers, music, footsteps in every form
 
 - **Layers and a mixer:** `AudioManager` mixes in layers (Music, Ambience, SFX, UI, Footsteps). Each has a volume, a group in the new `Assets/ElderTree/Audio/ElderTree.mixer` (made once by `Editor/GameMixer.cs`, then yours to edit in the Audio Mixer window) and a voice priority. The boss engine and dig loops route to SFX.
 - **Sounds stack instead of cutting each other off:**
@@ -896,7 +896,7 @@ Stats on the prefab: 3,200 HP, footing 100, arena radius 15 m. Root hits deal 85
 
 **Verified in play mode:** the above, music crossfades both ways, 0 errors. **Not verified by ear:** the music choice and level, and the overall mix.
 
-## 0000000000000. Audio feedback 2: dark UI, physical specials, footsteps that actually fire
+## 20. Audio feedback 2: dark UI, physical specials, footsteps that actually fire
 
 - **UI sounds match the game:** the bright app-style UI clips are gone. Menus (F1 debug, pause, title flow) move with a dry switch click, open/confirm with a door latch and close with the latch shutting. Out-of-mana is a locked door rattling, and lock-on is a small metal clink.
 - **Shark special (Shark Tornado) and spirit:** new `Sfx.BladeRing` (a blade being drawn) replaces the magic charge on spirit spend, spirit level-up (plus a blade whoosh) and the Tornado wind-up. The spin's turns use `BladeWhoosh` and the weapon-spin whoosh, and the old fan whoosh is gone. The Tornado wind-up's "squeak" (`SneakerSqueak`, shared with Shark) is now a rubber-sole scuff, not a squeaky toy.
@@ -907,7 +907,7 @@ Stats on the prefab: 3,200 HP, footing 100, arena radius 15 m. Root hits deal 85
 
 **Verified in play mode (AutoPilot):** footsteps fire continuously while walking; F1 opens and closes with the latch sounds; Sky Bombardment plays GroundGrind → flyby → Explosion + Slam + RockBreak; Tornado plays BladeRing → scuff → spin whooshes + blade hits; 0 errors. **Not verified by ear.**
 
-## 000000000000. Audio feedback: quieter bed, no human voices, original cutscene sounds back
+## 19. Audio feedback: quieter bed, no human voices, original cutscene sounds back
 
 - **Ambience:** the night-crickets bed was loud and distracting. It is now a soft low wind (`wind_general_soft_low_loop_02`) at 0.3, about 9 dB under the previous bed (`SoundPicks.AmbienceVolume`).
 - **No human voices:** everything from `Voice/*` and the human-performed `Animal_Impersonations` is gone. PlayerHurt is a hollow wooden thud (`Doors/door_old_wooden_close_thud`), JawSnap a lid snapping shut (`Doors/small_box_close`; the comedy bite clips were mouth noises).
@@ -916,7 +916,7 @@ Stats on the prefab: 3,200 HP, footing 100, arena radius 15 m. Root hits deal 85
 
 **Verified:** 0 errors; in play mode all 55 cues resolve (112 package clips + 8 own) and the wind bed plays at 0.3. **Not verified by ear.**
 
-## 00000000000. Real audio: everything now comes from the Gamemaster Audio package
+## 18. Real audio: everything now comes from the Gamemaster Audio package
 
 - **Placeholders gone:** `SfxForge.cs` and all 95 synthesized clips in `Assets/ElderTree/Audio` are deleted. Every one of the 55 `Sfx` cues, the night ambience bed and both boss loops (Crocodile engine, Shark dig) now play clips from `Assets/Gamemaster Audio - Pro Sound Collection` (123 one-shot clips + 3 loops).
 - **Sound design lives in one table:** `Editor/SoundPicks.cs` maps each cue to its package clips, volume, pitch range, spatial blend and min interval. Change a line there and run **Elder Tree/5. Build Audio** (also part of `BuildAll()`).
@@ -925,7 +925,7 @@ Stats on the prefab: 3,200 HP, footing 100, arena radius 15 m. Root hits deal 85
 
 **Verified:** 0 compile errors; in play mode all 55 cues resolve (no empty or missing clips), firing every cue starts voices, the ambience loop plays; no asset references the old clips. **Not verified by ear:** the picks were chosen by name, length and loudness. First to audition: Knock (a woody impact thunk; the pure wood-block knocks are ~8 dB quieter), CrocRoar (bear roar), SharkRoar (walrus bark), LockOn, Title.
 
-## 0000000000. Long sword pass 2: new left-to-right light, a real iai, blade roll
+## 17. Long sword pass 2: new left-to-right light, a real iai, blade roll
 
 - **Light 2 (left-to-right)** is now **Light 1 mirrored**: the same Attack2H01 kesa on a humanoid-mirrored animator state (`Sword_L2`, `mirror = true`), so it answers Light 1 stroke for stroke (Light 1 ends low left, Light 2 low right, same heights, same off-hand IK gap of 0.35 m). The mirrored hand turns the blade over, so it uses `bladeRoll` 120° (edge lead 0.56; unrolled it was −0.28). Moveset v5. Chain: kesa right→left, mirrored kesa left→right, thrust, rising right→left. (The dual-wield backhand and the TreeChopping02 cut tried before are gone.)
 - **Iai rebuilt** as a **stance + draw**. The hand settles on the hilt at the left hip with the blade sheathed along the leg (UnsheatheHips01_R held at 0.5). A tap holds it for 0.2 s; holding heavy keeps the stance and charges it (up to ×1.8, with a squash and rumble), and roll cancels it. On release the blade is drawn straight up over the shoulder (a 0.07 s cross-fade) into AttackPolearm02's cut down across with a 2.2 m lunge. The old draw was the pack's everyday unsheathe: upright, arm only, with the blade travelling flat-side first so its curve bent sideways (edge lead 0.13).
@@ -935,7 +935,7 @@ Stats on the prefab: 3,200 HP, footing 100, arena radius 15 m. Root hits deal 85
 
 **Verified:** front renders on the shark rig with the rolls applied; in play mode the heavy chain ran Iai (held, CHARGED 125) → Helm → Kesa R → Roundslash and the light chain ran 1 → 2 → 3 → 4. 0 errors after `BuildAll()`. **Not verified by hand:** the feel of the stance timing and the charge on a pad.
 
-## 000000000. Shark Mask adjustments: head, sword edge, katana moveset, spin variety, lock-on while aiming
+## 16. Shark Mask adjustments: head, sword edge, katana moveset, spin variety, lock-on while aiming
 
 - **Head rebuilt** (`build_shark_form.py`): one tapered great-white head that flows out of the neck (no neck step), a closed conical snout, slate on top and pale underneath (the old countershading ran side to side), an underslung jaw hanging about 10° open with a dark mouth, two rows of big triangular teeth (larger toward the front), small flush eyes, nostril slits. The horn-like brow spikes are gone. Body is 2,042 tris.
 - **Sword:** the cutting edge (pale steel) now faces out and leads every cut. Measured on the shark rig inside each hit window, edge-vs-motion is 0.89 to 0.98 for the kesa, backhand, rising slash, right kesa, roundslash and run attack (the thrust leads with the point). The dorsal-fin hook near the tip is removed. The spine teeth are 10% bigger.
@@ -952,7 +952,7 @@ Stats on the prefab: 3,200 HP, footing 100, arena radius 15 m. Root hits deal 85
 
 **Verified:** close renders of the head and of each new move on the shark rig; in play mode the heavy chain runs Iai → Kesa L → Kesa R → Roundslash → Iai (the roundslash raised the spirit level), the light chain runs Light1 → backhand → thrust, the spin changes pose, height and lean per turn, and the lock goes off when LT is raised and comes back on release. Console: 0 errors. **Not verified:** how the iai charge and the crossing kesa cuts feel on a pad. The iai draw and the upper-left kesa travel partly flat-side first (edge-vs-motion 0.13 and 0.57), as the pack clips swing them.
 
-## 00000000. Shark Mask (Shark reward)
+## 15. Shark Mask (Shark reward)
 
 **Reward:** felling Shark drops the **Shark Mask** beside the wreck (only if you don't own it yet). The first pickup plays the same Majora's Mask cinematic as the Alligator Mask, with deep-sea vortex colours and the Shark's "tra-la-la" roar, then the **SHARK MASK** card. Afterwards it's **slot 2 / D-pad →**. Rewards are now per boss: `BossBase.rewardMask` (Shark = Shark Mask; Crocodile still uses `BossEncounter.rewardMask`). If several bosses fall in one fight, each drops its own mask.
 
@@ -981,7 +981,7 @@ Stats on the prefab: 3,200 HP, footing 100, arena radius 15 m. Root hits deal 85
 1. The spirit gauge levels up only on a spirited roundslash that lands (as in Monster Hunter). Do you want a Foresight Slash (counter) too?
 2. The vortex in the cinematic still goes magenta at its peak (the hue-shift effect runs over the mask's colours). Do you want it to stay in the deep-sea blues for the shark?
 
-## 0000000. Boss: Shark
+## 14. Boss: Shark
 
 **Start it:** pause menu → **Summon Shark** (new entry under Summon Crocodile), or F1 → row 2. It arrives underground: the dorsal fin circles you once, it erupts, belly-flops and screams on its back sneaker.
 
@@ -999,7 +999,7 @@ A scarred slate shark on three legs in worn, mud-caked blue sneakers (no brand m
 | Stance break | Flops onto its side with the sneakers pedalling: 3.4 s critical window. | |
 | Phase 2 (≤50%) | Rears up and screams; 20% faster, more passes, bites, spins and eruptions. | |
 
-Stats on the prefab: 2,600 HP, 130 poise, arena radius 15 m. The walls have gaps, so the boss's limit stretches to follow a player who slips outside (up to 2.5× the radius). Otherwise it couldn't reach you and you could wait it out. Felling Shark alone doesn't drop the Alligator Mask (that stays Crocodile's reward); it drops the Shark Mask (§00000000).
+Stats on the prefab: 2,600 HP, 130 poise, arena radius 15 m. The walls have gaps, so the boss's limit stretches to follow a player who slips outside (up to 2.5× the radius). Otherwise it couldn't reach you and you could wait it out. Felling Shark alone doesn't drop the Alligator Mask (that stays Crocodile's reward); it drops the Shark Mask (§15).
 
 **Animation is procedural** (PS1-style rigid segments, no skeleton): a three-beat gait drives **two-bone IK** on each leg (pivot space, knee forward), so the sneakers stay on the ground at any body height; feet stay flat and lift their toes in the swing. The tail swims side to side with speed. Jaw, tail pitch and yaw, body pitch, roll, lift and burrow sink are pose targets that each move sets, smoothed in `LateUpdate`.
 
@@ -1017,7 +1017,7 @@ Verified in play mode with the autopilot: intro, every move (forced and natural)
 
 **Not verified:** how fair it feels with a human on the pad (roll timing against the lunge and the eruption tell). All tells and windows are fields or constants at the top of each move, so they're easy to tune. **Known limits:** like Crocodile, it runs through arena props. The legs don't splay sideways (IK is in the sagittal plane only), and with three legs the turn-in-place step is a scurry, not a pivot.
 
-## 000000. Adjustments: grounded roll, two-handed hammer, heavy chain, special camera
+## 13. Adjustments: grounded roll, two-handed hammer, heavy chain, special camera
 
 - **Roll** now plays the pack's **Roll01** (the in-place version). It used to play Dodge01, a sidestep, while the whole model spun 360° around a pivot 1 m above the ground, which is why it floated. The procedural spin is gone. The character's travel follows the clip's own root motion (`Roll01 [RM]` RootT.z, as a table in `PlayerController.Dodge.cs`): a fast push-off, then the travel stops once the feet are back under the hips. Roll length is 0.8 s and plays the clip from 2% to 80% (`rollClipRange`). I-frames are unchanged. The backstep keeps Dodge01. This applies to both forms.
 - **Two hands on the hammer, always.** The alligator now has its own override controller (`Animation/ElderTree_Croc.overrideController`): the idle is **CombatIdle2H01** and the guard is **Parry2H01**. A new arms-only layer (`TwoHandArms`, mask `M_Arms`) keeps the 2H hold on the arms during walk, run and jumps. The hammer is gripped like the pack's own 2H weapons. The builder reads HumanM's `B-handProp.R` prop bone on the same CombatIdle2H01 frame and transfers that grip to the alligator's hand (`CalibrateHammerGrip`). **`TwoHandGrip`** (new) then pins the left fist to the shaft after the animator, with two-bone IK on both arms. The alligator's wider shoulders leave its left fist about 35 cm off the handle, so the right hand also pulls the hammer in, by at most 18 cm. Each clip keeps its own hold: the 2H clips stack the hands, while the Polearm and Mining clips slide the left hand up the shaft. Measured after IK: the fist stays within 1 cm of the shaft in every hammer clip (7 cm for one instant of the leaping finisher). The grip lets go during rolls, hits, the cannon, the throw and transformations.
@@ -1038,7 +1038,7 @@ Verified in play mode with the autopilot: intro, every move (forced and natural)
 
 **Verified** (play mode, autopilot, god mode, alligator forced on): idle, walk and run with both hands on the shaft (grip gap ≈ 0); L1 → L2 → L3 and H1 → H2 → H3 chain; ground blasts on the heavies; roll on both forms (no spin, 3.8 m of travel, front-loaded); the special's camera pulls back to 7.2 m, rises to 24°, holds on the blast (all three dummies hit), releases, and then the right stick turns the view again. Console: 0 errors, 0 warnings. **Not verified by hand:** how the timings feel on a real pad, and the guard pose with the 2H parry. The preview renders are too low-res to judge the finger wrap closely.
 
-## 00000. Alligator Mask (Crocodile reward) + feedback pass
+## 12. Alligator Mask (Crocodile reward) + feedback pass
 
 **Reward:** felling Crocodile drops the **Alligator Mask** beside the wreck (only if you don't own it yet). Walk into it to pick it up. The first time, a Majora's Mask–style cinematic plays: the mask is raised to the face and clamps on, then the world drops away into a churning vortex (only the body is drawn) while the body screams and flickers faster and faster between Elder Tree and alligator in hard camera cuts (face, low spin, overhead, profile), with bone-scale body horror, chromatic aberration, lens warp and hue shift. A white-out follows, the alligator roars, and an **ALLIGATOR MASK** card shows the controls. Skippable after 2.5 s (B / Esc / A). Ownership is saved in PlayerPrefs (`ElderTree.Masks.Owned`).
 
@@ -1074,7 +1074,7 @@ Verified in play mode with the autopilot: intro, every move (forced and natural)
 2. On keyboard, should the special also be LMB + RMB? It's still Shift + RMB, because RMB alone raises the bow.
 3. Mask ownership persists between sessions (PlayerPrefs). Is that what you want, or should it reset each run until there's a save system?
 
-## 0000. Animation: Human Mega Animations Pack is the source of truth
+## 11. Animation: Human Mega Animations Pack is the source of truth
 
 All player motion now comes from **Kevin Iglesias / Human Mega Animations Pack** (`Assets/Kevin Iglesias/Human Animations/Animations/Male`). Don't mix in other packs: the ExplosiveLLC jump/fall/land were the last outside clips and are gone.
 
@@ -1108,7 +1108,7 @@ Verified: animator and prefabs rebuilt, attack hit windows still contain each sw
 
 **Not used yet, good next picks from the pack:** Turn01 (turn in place), UnsheatheBack/SheatheBack (bow ↔ club swap; the 0.2 s raise is too short for them today), BowDamage/BowDeath (hits currently drop the bow first), CombatDeath02-06 variants, Idle breaks out of combat.
 
-## 000. Boss: Crocodile
+## 10. Boss: Crocodile
 
 **Start it:** pause menu → **Summon Crocodile**. The training dummies leave the field, and the boss flies in low over the arena, roars, and climbs into its orbit. **Reset Training** ends the fight.
 
@@ -1145,11 +1145,11 @@ Verified in play mode with the autopilot: every move, hits landing on the player
 
 **Known limits:** the arena props (lamps, crates, hut) don't block the boss; it taxis through them, and a living bomb can land on a lamp top. The plane has no skeleton (procedural jaw and props only). There is no boss music yet; the engine drone carries the mood. `TextureForge.BuildIron` (and a few older textures) use `Mathf.SmoothStep` as if it were a threshold, but it interpolates between its first two arguments. The boss textures use a proper smoothstep; the older ones were left alone.
 
-## 00. Character v3: Elder Tree (PSX dark fantasy)
+## 9. Character v3: Elder Tree (PSX dark fantasy)
 
 - **Art direction** now lives in `Docs/ART_DIRECTION.md` (from the 91 images in `Assets/References`, the 4 treant images and PS1 research). Check every new model against it.
-- `Tools/Blender/build_elder_tree.py` builds the player as a low-poly treant: **2,222 tris**. 12-sided fluted trunk with a carved face (angry V brow, deep ember-lit sockets, long drooping nose), moss-strand beard cards, 8-branch antler crown with sparse dead-leaf cards, shoulder burls and spurs, root skirt over the thighs, gnarled 6-sided arms with twig fingers (now finger-rigged, see §0000), and root-toe feet.
-- Skeleton: superseded by the pack retarget (§0000). It used to be the old log's 22-bone humanoid.
+- `Tools/Blender/build_elder_tree.py` builds the player as a low-poly treant: **2,222 tris**. 12-sided fluted trunk with a carved face (angry V brow, deep ember-lit sockets, long drooping nose), moss-strand beard cards, 8-branch antler crown with sparse dead-leaf cards, shoulder burls and spurs, root skirt over the thighs, gnarled 6-sided arms with twig fingers (now finger-rigged, see §11), and root-toe feet.
+- Skeleton: superseded by the pack retarget (§11). It used to be the old log's 22-bone humanoid.
 - **Textures**: `T_ElderBark.png` (256², point filtered, no mips, uncompressed) is painted per texel: bark fibres, fissures, plates, cross cracks, knots, lichen, moss on up-facing surfaces, ground grime, ember glow around the eyes. All of it is multiplied by baked AO and a soft top light, then quantised to 15-bit with a 4×4 Bayer dither. `T_ElderMoss.png` (256², alpha cutout) holds the moss strands, leaves and hanging roots.
 - **Materials** (`BuildElderMaterials()`): `M_ElderBark` (smoothness 0.04, no specular or reflections), `M_ElderMoss` (alpha clip, double sided), `M_ElderEye` (dim amber emission).
 - `ElderTreeBuilder.ModelPath` → `ElderTree.fbx`. The old log is kept at `LogModelPath`.
@@ -1159,7 +1159,7 @@ Verified in play mode with the autopilot: every move, hits landing on the player
 - Rebuild the world: `blender -b --factory-startup --python Tools/Blender/build_props.py -- Assets/ElderTree/Art/Models/Props`, `... build_psx_weapons.py -- Tools/Blender/export` (copy `ElderClub.fbx` to Models), `... build_bow.py -- Tools/Blender/export --icon Assets/ElderTree/UI/Icon_Bow.png` (copy the three FBX), then `ElderTreeBuilder.BuildAll()`.
 - Unused after the pass (safe to delete when you review): the `T_*_Normal.png` world normal maps, `T_LogClub_*`, and the old `LegacyLog_Club.fbx` (kept at `LogClubPath`).
 
-## 0. Character v2 (reference-matched model)
+## 8. Character v2 (reference-matched model)
 
 - `Tools/Blender/build_legacy_log.py` now sculpts the face as a height field on a dense lathe (carved brows, socketed wide-open eyes with lids, bulbous nose, apple cheeks, smirking grin, nasolabial folds), chunkier log (r 0.27), thicker legs, big feet, gripping right fist, plain-wood bat.
 - Textures are **baked** (`--bake <Assets/ElderTree/Art/Textures>`): `T_LogBody_Albedo/Normal` (4K, albedo x local AO, seam-free cylindrical face UVs), `T_LogClub_*`, and a generated `T_LogEye_Sculpt` (dark-brown iris, black pupil). `BuildArt()` uses them when present, else falls back to the procedural tileables.
