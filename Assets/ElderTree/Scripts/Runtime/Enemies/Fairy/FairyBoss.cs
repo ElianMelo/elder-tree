@@ -25,7 +25,7 @@ namespace ElderTree.Enemies
     /// </summary>
     public partial class FairyBoss : BossBase
     {
-        public enum Mode { Dormant, Hovering, Attacking, Fleeing, Spent, Staggered, Dead, Cinematic }
+        public enum Mode { Dormant, Hovering, Attacking, Fleeing, Spent, Staggered, Dead, Cinematic, Roaming }
 
         public string displayName = "Fairy";
 
@@ -260,12 +260,18 @@ namespace ElderTree.Enemies
             string last = "";
             while (true)
             {
+                // hunt map: past a threshold she breaks off and flies to another region (and waits there)
+                if (HuntFleeDue)
+                {
+                    yield return HuntRetreat();
+                    if (State == Mode.Roaming) yield break;
+                }
                 if (!phaseTwo && health <= maxHealth * phaseTwoAt) yield return PhaseShift();
                 if (FleeDue) { yield return Flee(); continue; }
                 if (forcedMove == null)
                 {
                     yield return Drift(Random.Range(phaseTwo ? 0.6f : 0.9f, phaseTwo ? 1.3f : 1.9f) / Aggression);
-                    if (FleeDue) continue;
+                    if (FleeDue || HuntFleeDue) continue;
                 }
 
                 string move = forcedMove ?? PickMove(last);
@@ -279,7 +285,7 @@ namespace ElderTree.Enemies
                 moveRoutine = StartCoroutine(RunMove(Move(move)));
                 while (!moveDone)
                 {
-                    if (interruptible && FleeDue)
+                    if (interruptible && (FleeDue || HuntFleeDue))
                     {
                         StopCoroutine(moveRoutine);
                         Interrupted();
@@ -382,8 +388,9 @@ namespace ElderTree.Enemies
                 vel -= Vector3.Project(vel, rel.normalized) * (Vector3.Dot(vel, rel) > 0f ? 1f : 0f);
             }
             float floor = Blast.Floor(p).y;
-            groundY = Mathf.Abs(floor - groundY) > 4f ? floor : Mathf.Lerp(groundY, floor, 0.2f);
-            p.y = groundY + hover;
+            // a big step (a terrace, a chasm edge) is flown over, not jumped: rise or sink to it at a glide
+            groundY = Mathf.Abs(floor - groundY) > 4f ? Mathf.MoveTowards(groundY, floor, 14f * Time.deltaTime) : Mathf.Lerp(groundY, floor, 0.2f);
+            p.y = Mathf.Max(groundY + hover, floor + 0.05f);
             transform.position = p;
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
         }
@@ -503,7 +510,7 @@ namespace ElderTree.Enemies
                 Vector3 lv = transform.InverseTransformDirection(vel);
                 tLean = 4f + lv.z * 3f;
                 tBank = -lv.x * 4f;
-                if (FleeDue) break;
+                if (FleeDue || HuntFleeDue) break;
                 yield return null;
             }
         }
@@ -978,6 +985,7 @@ namespace ElderTree.Enemies
         // ================================================================== stance break / death
         void OnStanceBreak()
         {
+            if (huntTravel || currentMove == "Retreat") return;      // breaking off for another region: she won't be knocked down
             StopAllCoroutines();
             moveRoutine = null;
             foreach (var m in held) if (m) m.Cancel();

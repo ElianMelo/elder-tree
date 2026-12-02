@@ -69,16 +69,16 @@ MonoBehaviour:
     vista: {fileID: 2800000, guid: 7b7317d67779e1748854616f3fb2c154, type: 3}
     portrait: {fileID: 2800000, guid: d6cc54444798aca49993f832f966442d, type: 3}
     silhouette: {fileID: 2800000, guid: 737c8839dfed4494c8ff0ff9b21db509, type: 3}
-  - region: Starlit Grotto
+  - region: Starlit Hollows
     boss: Fairy
     bossId: fairy
     maskId: fairy
     maskName: Fairy Mask
     epithet: She will not let you near
-    description: A cavern with stars for a ceiling, glowing mushrooms and mirror-still
-      pools, gnomes keeping house at its edges. At its heart, a shaft of moonlight.
-      She dances in it, and she does not want company.
-    scene: Cave_Fairy
+    description: 'Five caverns under the stars, joined by tunnels: a gnome camp, a
+      grotto under the moon-hole, terraces of giant caps, a glowworm chasm, mirror-still
+      pools. She is somewhere in them. Find her, and when she flees, follow.'
+    scene: Hunt_Fairy
     bossArg: 
     vista: {fileID: 2800000, guid: f3eddf8ace447bb41b1d464018e7ad73, type: 3}
     portrait: {fileID: 2800000, guid: c51b8c82d86c7374d8bcb07501447a1f, type: 3}

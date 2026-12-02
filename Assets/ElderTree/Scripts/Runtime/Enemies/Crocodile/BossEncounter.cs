@@ -33,6 +33,12 @@ namespace ElderTree.Enemies
         public MaskData rewardMask;
         public MaskPickup pickupPrefab;
 
+        [Header("Hunt")]
+        [Tooltip("Hunt map (World/HuntDirector): a fall doesn't send the quarry away or heal it; the director puts it back where it waits.")]
+        public bool huntMode;
+        /// <summary>Hunt mode: everyone fell (after the fade): the director puts the quarry back to waiting, health kept.</summary>
+        public event System.Action HuntDefeat;
+
         public static BossEncounter Instance { get; private set; }
         public bool Active { get; private set; }
         /// <summary>Raised once the victory sequence is over (banner shown, rewards dropped).</summary>
@@ -118,6 +124,20 @@ namespace ElderTree.Enemies
             b.ApplyPartyScaling();                                     // more health and less rest per extra player
             if (afterIntro) b.BeginFightAfterIntro(); else b.BeginFight();
             Spawned?.Invoke(b, afterIntro);
+        }
+
+        /// <summary>Hunt: the quarry was found (or caught up with) where it waited: the fight starts or picks back up, without an
+        /// entrance. <paramref name="fresh"/>: the first bout of the hunt (scaled for the party, full health).</summary>
+        public void Engage(BossBase b, bool fresh)
+        {
+            if (b == null || b is not IHuntBoss hunt) return;
+            if (Coop.IsClient && Coop.InStage) return;
+            if (Pvp.Active) return;
+            if (Coop.InStage ? !Coop.AnyAlive : player != null && player.IsDead) return;
+            Present(b);
+            if (fresh) b.ApplyPartyScaling();
+            hunt.HuntEngage(fresh);
+            Spawned?.Invoke(b, false);
         }
 
         /// <summary>Co-op client: the boss entered the fight on the host. Everything but the boss itself (the host poses it).</summary>
@@ -360,7 +380,7 @@ namespace ElderTree.Enemies
             if (player != null) player.stats.EndBossFight();
             if (Coop.IsHost)
             {
-                ResetAllBosses();
+                if (huntMode) HuntDefeat?.Invoke(); else ResetAllBosses();
                 foreach (var l in LivingBomb.Active.ToArray()) l.Despawn();
             }
             hud?.HideBossBar();
@@ -382,7 +402,7 @@ namespace ElderTree.Enemies
             if (hud != null) yield return hud.FadeScreen(1f, 0.9f);
             Active = false;
             if (player != null) player.stats.EndBossFight();
-            ResetAllBosses();
+            if (huntMode) HuntDefeat?.Invoke(); else ResetAllBosses();
             foreach (var l in LivingBomb.Active.ToArray()) l.Despawn();
             hud?.HideBossBar();
             SetDummies(true);

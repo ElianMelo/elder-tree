@@ -20,6 +20,8 @@ namespace ElderTree
         public const string Beach = "Beach_Shark";
         public const string Forest = "Forest_Druid";
         public const string Cave = "Cave_Fairy";
+        /// <summary>The Fairy's hunt map (regions, chase): what the level select opens for her now; Cave_Fairy is the old single arena.</summary>
+        public const string HuntFairy = "Hunt_Fairy";
 
         /// <summary>The main menu opens straight on its level select (read and cleared by MainMenuScreen).</summary>
         public static bool OpenLevelSelect;

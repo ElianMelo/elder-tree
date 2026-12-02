@@ -131,6 +131,7 @@ namespace ElderTree.UI
             BuildEnemyBars();
             BuildHints();
             BuildBanner();
+            BuildHunt();
             BuildBossUI();
             BuildCoop();
             BuildPvp();
@@ -312,8 +313,10 @@ namespace ElderTree.UI
 
             TickBow(dt);
             TickEnemyBars(dt);
+            TickCreatureBars(dt);
             TickHints();
             TickBanner(dt);
+            TickHuntArea(dt);
             TickBossBar(dt);
             TickCoop(dt);
             TickPvp(dt);

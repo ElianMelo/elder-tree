@@ -159,6 +159,7 @@ namespace ElderTree.UI
             foreach (var e in new[] { statusBox, equipBox, equipName, hintsBox })
                 if (e != null) e.style.opacity = hudA;
             maskBar.style.opacity = maskAny ? hudA : 0f;
+            if (huntBox != null) huntBox.style.opacity = huntBoxAlpha;      // inside the status column: it fades with it
 
             flash = Mathf.MoveTowards(flash, 0f, dt * 2.6f);
             flashRoot.style.opacity = flash * flash;

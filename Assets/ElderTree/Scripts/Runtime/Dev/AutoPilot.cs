@@ -206,6 +206,61 @@ namespace ElderTree.Dev
                     }
                     case "charge": PlayerController.Instance?.stats.DevSetSpecialCharge(F(1, 2)); break;
                     case "spirit": PlayerController.Instance?.DevFillSpirit(p.Length > 1 ? (int)F(1, 0) : -1); break;
+                    case "tp":
+                    {
+                        // "tp x y z yaw": stand there (the camera swings round behind)
+                        var pc = PlayerController.Instance;
+                        if (pc == null) break;
+                        pc.motor.Teleport(new Vector3(F(1), F(2), F(3)), Quaternion.Euler(0f, F(4), 0f));
+                        yield return null;
+                        CameraSystem.CameraDirector.Instance?.Recenter();
+                        break;
+                    }
+                    case "tpnear":
+                    {
+                        // "tpnear Name d": stand d m from the nearest living creature whose name starts with Name, facing it
+                        var pc = PlayerController.Instance;
+                        if (pc == null || p.Length < 2) break;
+                        Creature best = null;
+                        float bd = float.MaxValue;
+                        foreach (var c in Creature.All)
+                        {
+                            if (!c.IsAlive || !c.name.StartsWith(p[1], System.StringComparison.OrdinalIgnoreCase)) continue;
+                            float dd = Vector3.Distance(c.transform.position, pc.transform.position);
+                            if (dd < bd) { bd = dd; best = c; }
+                        }
+                        if (best == null) { Log.Add($"tpnear: no {p[1]}"); break; }
+                        // the first of eight bearings (its front first) with open floor and a clear line to it
+                        Vector3 cp = best.transform.position, at = cp + Vector3.up * 0.3f;
+                        for (int k = 0; k < 8; k++)
+                        {
+                            Vector3 dir = Quaternion.Euler(0f, k * 45f, 0f) * best.transform.forward;
+                            Vector3 cand = cp + dir * F(2, 2.5f);
+                            if (Physics.Linecast(cp + Vector3.up, cand + Vector3.up, Blast.GroundMask, QueryTriggerInteraction.Ignore)) continue;
+                            if (!Physics.Raycast(cand + Vector3.up * 1.5f, Vector3.down, out var fh, 3f, Blast.GroundMask, QueryTriggerInteraction.Ignore)) continue;
+                            at = fh.point + Vector3.up * 0.1f;
+                            break;
+                        }
+                        Vector3 look = best.transform.position - at; look.y = 0f;
+                        pc.motor.Teleport(at, Quaternion.LookRotation(look));
+                        yield return null;
+                        CameraSystem.CameraDirector.Instance?.Recenter();
+                        break;
+                    }
+                    case "selfhurt":
+                    {
+                        // "selfhurt N": the player takes N damage (tests deaths; respects god mode)
+                        var pc = PlayerController.Instance;
+                        if (pc == null) break;
+                        pc.TakeHit(new Combat.DamageInfo
+                        {
+                            damage = F(1, 100), poiseDamage = 0f, point = pc.transform.position + Vector3.up * 1.2f,
+                            direction = -pc.transform.forward, weight = Combat.ImpactWeight.Heavy
+                        });
+                        break;
+                    }
+                    case "huntregion": World.HuntDirector.Instance?.ForceRegion((int)F(1, 2)); Focus = World.HuntDirector.Instance != null ? BossEncounter.Instance?.Find(World.HuntDirector.Instance.bossName) : Focus; break;
+                    case "huntengage": World.HuntDirector.Instance?.ForceEngage(); break;
                     case "hurt":
                     {
                         var t = PlayerController.Instance != null ? PlayerController.Instance.lockOn.Current : null;
@@ -242,6 +297,20 @@ namespace ElderTree.Dev
                 sb.Append($"bombs={Enemies.AerialBomb.Live.Count} nearest={best:F1} ");
             }
             sb.Append($"walkers={Enemies.LivingBomb.Active.Count} ");
+            var hd = World.HuntDirector.Instance;
+            if (hd != null)
+            {
+                sb.Append($"[HUNT {hd.State} bossArea={hd.BossRegion} youArea={hd.PlayerRegion} flees={hd.FleesUsed}] ");
+                int alive = 0, hostile = 0, near = 0;
+                foreach (var c in Enemies.Creature.All)
+                {
+                    if (!c.IsAlive) continue;
+                    alive++;
+                    if (c.temper == Enemies.Creature.Temper.Hostile) hostile++;
+                    if (pc != null && Vector3.Distance(c.transform.position, pc.transform.position) < 12f) near++;
+                }
+                sb.Append($"creatures={alive} hostile={hostile} near={near} ");
+            }
             foreach (var d in Object.FindObjectsByType<TrainingDummy>(FindObjectsSortMode.InstanceID))
                 sb.Append($"[{d.name}: hp={d.Health:F0} alive={d.IsAlive}] ");
             return sb.ToString();

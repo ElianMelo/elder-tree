@@ -148,6 +148,7 @@ namespace ElderTree.Player
         {
             if (player == null || weight <= 0.001f)
             {
+                if (player != null && player.ClimbIKActive) return;    // ClimbRig has the hands
                 animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, 0f);
                 animator.SetIKPositionWeight(AvatarIKGoal.RightHand, 0f);
                 animator.SetIKHintPositionWeight(AvatarIKHint.LeftElbow, 0f);

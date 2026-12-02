@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace ElderTree.Player
 {
-    public enum PlayerState { Locomotion, Air, Landing, Attack, Dodge, Hit, Dead, Aim, Special, Transform, Cinematic, Held, Cast, Drink }
+    public enum PlayerState { Locomotion, Air, Landing, Attack, Dodge, Hit, Dead, Aim, Special, Transform, Cinematic, Held, Cast, Drink, Climb, Mantle }
 
     /// <summary>
     /// Souls-like player brain. Locomotion (free + lock-on strafing), sprint, jump, roll/backstep with
@@ -176,10 +176,14 @@ namespace ElderTree.Player
                 case PlayerState.Held: UpdateHeld(dt); break;
                 case PlayerState.Cast: UpdateCast(dt); break;
                 case PlayerState.Drink: UpdateDrink(dt); break;
+                case PlayerState.Climb: UpdateClimb(dt); break;
+                case PlayerState.Mantle: UpdateMantle(dt); break;
             }
             if (State != PlayerState.Special) UpdateThrownHammer(dt);
 
-            if (State != PlayerState.Held) motor.Tick(dt);     // held in a fist: the grabber places the body
+            // held in a fist: the grabber places the body; on a wall / pulling over a ledge: the climb moves it
+            if (State != PlayerState.Held && State != PlayerState.Climb && State != PlayerState.Mantle) motor.Tick(dt);
+            ClimbTicks(dt);
             if (motor.Grounded) lastGroundedTime = Time.time;
             UpdateGuardLayer(dt);
             UpdateDrinkLayer(dt);
@@ -249,6 +253,7 @@ namespace ElderTree.Player
 
         void SetState(PlayerState s)
         {
+            ClimbStateExit(State, s);
             // a special cut short (hit, death) gives the camera back; after a blast its own release stands
             if (State == PlayerState.Special && s != PlayerState.Special) CameraDirector.Instance?.ReleaseFocus(0.35f);
             if (State == PlayerState.Special && s != PlayerState.Special && spinMode) AbortSpin();
@@ -287,6 +292,7 @@ namespace ElderTree.Player
 
             // ---- action requests (priority: dodge > attack > jump)
             if (TryStartActionFromNeutral()) return;
+            if (TryStartClimb()) return;
 
             // ---- sprint
             bool wantsSprint = input.SprintHeld && moveInputMag > 0.3f && !IsGuarding;
@@ -445,6 +451,9 @@ namespace ElderTree.Player
                 input.ConsumeLight(); input.ConsumeHeavy();
                 if (!IsCaster && StartAttack(moveset.jumpAttack)) return;
             }
+
+            // vines and ledges within reach
+            if (stateTime > 0.12f && (TryStartClimb() || TryLedgeGrab())) return;
 
             if (motor.LandedThisFrame || (motor.Grounded && stateTime > 0.1f)) Land();
         }

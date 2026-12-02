@@ -29,6 +29,13 @@ namespace ElderTree.Enemies
             int n = Physics.RaycastNonAlloc(p + Vector3.up * 30f, Vector3.down, floorHits, 60f, GroundMask, QueryTriggerInteraction.Ignore);
             float y = float.MaxValue;
             for (int i = 0; i < n; i++) y = Mathf.Min(y, floorHits[i].point.y);
+            // a mesh collider reports one hit per ray: from high up that is a cave's roof rim or an overhang, never the
+            // floor under it. A short ray from just above p finds what is really beneath.
+            if (Physics.Raycast(p + Vector3.up * 2f, Vector3.down, out var near, 40f, GroundMask, QueryTriggerInteraction.Ignore))
+            {
+                y = Mathf.Min(y, near.point.y);
+                n++;
+            }
             p.y = n > 0 ? y : 0f;
             return p;
         }

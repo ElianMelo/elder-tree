@@ -1,5 +1,69 @@
 # Handoff — Elder Tree soulslike slice
 
+## 0000000000000000000000000000000000000. Hunt maps (Monster Hunter style), starting with the Fairy: "Starlit Hollows"
+
+**Update (your feedback, same map kept):** the terrain and scenery are unchanged (a rebuild reproduces all 1881 scenery objects in the same places); only the creatures were rebalanced.
+- **Health bars over creatures**: a small bar floats over a creature's head while it's hunting you, for 5 s after you hit it, while locked on, or when it's hurt and within 12 m. It hides behind walls and shrinks with distance. Hostiles have red bars; neutral creatures have pale ones. Code: `UI/HUD.CreatureBars.cs`.
+- **Area label** now sits under the special-charge row (it's part of the status column, so it follows the bars).
+- **Vines**: left/right fixed (the stick now moves you to your own right). The climb is twice as fast (up 3.1, down 4.0, across 2.6 m/s), and **holding Dodge sprints** on the vines (×1.6, drains stamina like running). The hand/foot cycle was lengthened so the faster climb doesn't flail.
+- **Aggro**: you have to come closer (Sporeling 5.5 m, was 9; Gloomwing 8 m, was 13), and they give up more readily. They drop you past 10 m (Sporeling) or 13 m (Gloomwing), or after 2.2 s without sight of you (`forgetAfter`; within 3 m they always sense you), then wander home. Leashes were shortened as well (Sporeling 10 m, Gloomwing 12 m). Tested: standing 9 m off, nothing; stepping in to 4 m, engaged; sprinting off, they gave up within about 3 s.
+- **Neutral vs aggressive balance**: the map now has 13 hostile (9 Sporelings, 4 Gloomwings) and 13 neutral creatures (4 Mossbacks, 9 Glimmerhares).
+  - **Glimmerhare** (new): a small dark cave hare with glowing ear tips and tail. It nibbles and hops about, sits up to watch you, and bolts in zig-zag bounds if you come within 4.5 m, sprint toward it within 10 m, or hit it. It never fights back. 40 HP. Model `Glimmerhare.fbx` (build_hunt_props.py), code `Enemies/Creatures/Glimmerhare.cs`.
+  - **Mossbacks** now also lumber away if you walk right up to them (2.6 m) or sprint near them (7 m), not only when struck.
+  - **Lock-on**: neutral creatures can be hit but not locked on to, so lock-on stays on threats.
+- **Local avoidance**: creatures no longer stack inside each other. Each has a personal radius (from its model's size, or `bodyRadius`), and overlapping neighbours at about the same height ease apart every frame. Walkers step through the same wall/ledge-aware walk they move with; Gloomwings drift apart in the air. It's soft, so a pack still crowds you, but side by side (tested: two Sporelings on the player held 1.2–1.3 m apart, their combined radii). `Creature.Separate`.
+
+Your brief: instead of starting straight in the boss fight, a level is a set of interconnected regions with creatures (some aggressive, some friendly), and **verticality** matters (climbing, jumping, ramps, less flat maps). The boss spawns in any region other than the player's, flees to another region past health thresholds, and you chase it. Start with the Fairy. Everything below was built and play-tested by autopilot; **nothing is committed**.
+
+**The map** (`Scenes/Hunt_Fairy.unity`, level select → Fairy → "Starlit Hollows"; the old one-room `Cave_Fairy` scene is kept but no longer listed). There are five areas joined by six tunnels, which make a loop, so a chase never dead-ends:
+
+| # | Area | What's there |
+|---|---|---|
+| 1 | **Gnome Hollow** (camp) | Spawn, two gnome mushroom houses and gnomes. The boss never settles here. |
+| 2 | **Starlit Grotto** | The moon hole and its moonbeam, mirror pools, a vine wall up to an 8 m terrace, mushroom-cap stepping platforms up a pillar, and a bounce cap. |
+| 3 | **Cap Terraces** | Stacked terraces, a 16 m vine climb to the top shelf, an upper tunnel back into the grotto, and a bounce cap. |
+| 4 | **Glowworm Chasm** | Drops to −4 m, has a bridge, hanging glow threads, a bounce cap back up and platforms. |
+| 5 | **Mirror Pools** | Low flooded basin with grazing Mossbacks. |
+
+- The HUD shows **AREA N · Name** under the bars. On entering an area a title card shows, and notes appear ("The Fairy stirs somewhere in the hollows", "She flew toward area 3 · Cap Terraces", "THE FAIRY FLED").
+- **Data-driven**: the layout lives in `Tools/Blender/hunt_fairy_layout.json`, which holds regions, tunnels, rocks/vines, bounce caps, platforms, pools, creatures and the camp. Blender (`build_hunt_fairy.py` for the cave shell, `build_hunt_props.py` for the creatures and props) and the Unity builder (`ElderTreeBuilder.HuntFairy.cs`: **Elder Tree/9n** builds the art, **9o** the scene) both read it. Edit the JSON and rebuild.
+
+**Traversal (new player moves)** — `Player/PlayerController.Climb.cs`, `Player/ClimbRig.cs`, `World/Hunt/Climbable.cs`, `World/Hunt/BounceCap.cs`
+- **Vine climbing**: walk into a vine face (or touch it in the air) to grab on. Move up, down and sideways with the stick. At the top you pull yourself over. **Jump** kicks off backwards; **Dodge** or down+jump lets go.
+- **Ledge grab and mantle**: jump at a ledge up to about 2 m above your hands and you catch it and climb onto it.
+- **Bounce caps**: land on a big springy cap and it throws you up (5.5–8.6 m) and toward the ledge it serves.
+- **Climbing animation**: there are no climbing clips in the Kevin Iglesias pack, so the climb holds a frozen "Fall" pose. Procedural hand/foot IK on the vine gives the reach and step cycle, and the hands plant on the lip during a mantle. If you have (or want) real climb clips, they'd replace the frozen pose.
+
+**Creatures** — `Enemies/Creatures/` (shared base `Creature.cs`: health, poise, stagger, a hit flash that spares glowing eyes, leash home, respawn after 45 s once nobody is near). The counts and ranges below are from the first version; see the update above for the current ones.
+- **Sporeling** (12, hostile): a walking mushroom. It aggroes at 9 m with line of sight. It has a slap lunge (0.5 s tell, 14 damage, which can't be interrupted by ordinary hits once committed) and a spore puff (cap swells for 0.75 s, then 11 damage in 2.4 m; any hit cancels the swell). 90 HP.
+- **Gloomwing** (5, hostile): a great cave moth. It circles you about 3.4 m up, rears back (the tell), and dives at your chest for 15 damage. Break its stance and it drops to the ground for a moment.
+- **Mossback** (4, skittish, the friendly kind): a grazing beast that watches you when you're near. Hit it and it bolts for about 5 s. 220 HP.
+- Frogs and gnomes are scenery, as in the old grotto.
+
+**The hunt** — `World/Hunt/HuntDirector.cs`, `HuntMap.cs`, `Enemies/IHuntBoss.cs`, `Enemies/Fairy/FairyBoss.Hunt.cs`
+- **Placement**: the Fairy starts resting in a random area, never the camp and never one a hunter stands in. She drifts in slow circles, twirls now and then, and turns to watch you.
+- **Engaging**: she engages when you see her within 24 m in her area (line of sight), come within 11 m, or hit her. The first meeting plays her ballet cinematic at her resting spot (checked: the framing works inside the cave). After that she startles and blooms, with no descent.
+- **Fleeing**: at **72%** and **42%** health she breaks off. She cries out and rises with her arms flung wide, the fight music and bar stop, and she flies fast through the tunnels to a neighbouring area with no hunter in it, where she settles again. You can still hit her as she goes, and her wounds carry over. After the second flight she fights to the end, and the mask drops as before.
+- **If you fall**: you wake at camp. She keeps her wounds and settles where she was.
+- **Tuning**: `fleeAt`, `engageRange`, `closeRange` on `HuntDirector`; `huntFlightSpeed` on the Fairy; per-area `fightRadius` and the rest spot in the JSON.
+
+**Fixed along the way**
+- `Blast.Floor` could return the top of a cave roof (one mesh collider reports only one hit per ray). Near the moon hole that made the Fairy shoot up to 28 m mid-flight. It now also casts from just above the point; the result can only be lower than before, so other arenas are unchanged.
+- The Fairy now glides over big floor steps (terrace edges, the chasm) instead of popping several metres in one frame.
+- `PlayerMotor.Jump` clears `LandedThisFrame`, so a launch from a cap isn't braked as a landing on the next frame.
+- AutoPilot gained `tp x y z yaw`, `tpnear Name d` (stand next to a creature), `selfhurt N`, `huntregion N` and `huntengage`.
+
+**Verified in play** (autopilot runs, screenshots checked): vine climb and pull-over, ledge grab onto a platform, the 16 m climb, a bounce cap landing on the terrace, Sporeling packs and Gloomwing dives landing (and dying to the club), the Mossback fleeing, both flights through the tunnels (height stayed ≤ 4 m over the floor), the kill, and death → camp with the boss keeping 836 HP. 0 errors / 0 warnings in the console.
+
+**Known limits / open questions**
+1. **Co-op**: the hunt runs on the host (the boss is host-run, as before), but **creatures aren't synced** yet, so each player sees their own. Remote players see a climber in the frozen fall pose. Multiplayer hasn't been tested on this map.
+2. **Climb animation**: is the IK-on-a-held-pose acceptable, or should we source climb clips? (The pack rule says player animations only come from Kevin Iglesias.)
+3. **Faints**: there's no limit (Monster Hunter fails a quest after 3). Want a faint limit?
+4. **Should the old `Cave_Fairy` one-room arena be deleted**, or kept as a "quick fight" option?
+5. Are two flights (72% / 42%) the right number? Should she also fly off when the fight drags on (MH-style "moves areas on its own")?
+6. Next maps: Crocodile, Shark and Druid can follow the same pattern (JSON layout, `IHuntBoss` on the boss, builder). Which one next?
+7. Building 9o also rewrites `M_CaveSky.mat` (the moon direction now matches the new map's moon hole) and `CavePostProfile.asset`. Both are shared with the old grotto, so its sky moon moved slightly.
+
 ## 000000000000000000000000000000000000. F3 debug overlay: hitboxes and a debug clock
 
 **F3** toggles it in any stage (it survives a stage reload; closing it resets the clock).

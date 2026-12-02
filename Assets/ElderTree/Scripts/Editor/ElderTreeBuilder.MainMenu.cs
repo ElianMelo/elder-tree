@@ -184,10 +184,10 @@ namespace ElderTree.EditorTools
             },
             new()
             {
-                region = "Starlit Grotto", boss = "Fairy", bossId = "fairy", maskId = "fairy", maskName = "Fairy Mask",
-                epithet = "She will not let you near", scene = SceneFlow.Cave,
-                description = "A cavern with stars for a ceiling, glowing mushrooms and mirror-still pools, gnomes keeping house at " +
-                              "its edges. At its heart, a shaft of moonlight. She dances in it, and she does not want company.",
+                region = "Starlit Hollows", boss = "Fairy", bossId = "fairy", maskId = "fairy", maskName = "Fairy Mask",
+                epithet = "She will not let you near", scene = SceneFlow.HuntFairy,
+                description = "Five caverns under the stars, joined by tunnels: a gnome camp, a grotto under the moon-hole, terraces of " +
+                              "giant caps, a glowworm chasm, mirror-still pools. She is somewhere in them. Find her, and when she flees, follow.",
             },
         };
 

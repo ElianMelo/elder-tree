@@ -54,6 +54,7 @@ namespace ElderTree.Player
             VerticalVelocity = Mathf.Sqrt(2f * gravity * height);
             Grounded = false;
             jumpedThisFrame = true;
+            LandedThisFrame = false;      // launched after this frame's move (a bounce cap): not a landing next frame
         }
 
         /// <summary>Direct vertical control (special attacks hang in the air, slam down).</summary>

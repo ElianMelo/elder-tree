@@ -41,7 +41,7 @@ Material:
     - _GroundColor: {r: 0.02, g: 0.015, b: 0.04, a: 1}
     - _HorizonColor: {r: 0.1, g: 0.06, b: 0.2, a: 1}
     - _MoonColor: {r: 0.9, g: 0.88, b: 1, a: 1}
-    - _MoonDir: {r: 0.15617377, g: 0.93704253, b: 0.31234753, a: 0}
+    - _MoonDir: {r: 0.11728687, g: 0.9773906, b: 0.1759303, a: 0}
     - _ZenithColor: {r: 0.03, g: 0.02, b: 0.08, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -27,6 +27,8 @@ namespace ElderTree.Enemies
         public float rematchDelay = 2.5f;
         public bool returnToSelectAfterVictory = true;
         public float returnDelay = 3.5f;
+        [Tooltip("Hunt map: World/HuntDirector finds the boss and runs the bouts; this only takes you home after the kill.")]
+        public bool huntMode;
 
         BossBase target;
         bool won;
@@ -63,6 +65,7 @@ namespace ElderTree.Enemies
             target = encounter.Find(want);
             if (target == null) yield break;
             encounter.FightWon += () => { if (!won) { won = true; StartCoroutine(AfterVictory()); } };
+            if (huntMode) yield break;                           // the hunt director calls the boss
             if (Coop.InStage)
             {
                 // co-op: the host calls the boss once everyone has arrived; after a wipe, once everyone stands again.
