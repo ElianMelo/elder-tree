@@ -2,6 +2,8 @@
 
 ## 44. Hunt maps (Monster Hunter style), starting with the Fairy: "Starlit Hollows"
 
+The method, decisions and tools behind this map, written as the model for the next hunt maps: **`Docs/HUNT_MAPS.md`**.
+
 **Update (your feedback, same map kept):** the terrain and scenery are unchanged (a rebuild reproduces all 1881 scenery objects in the same places); only the creatures were rebalanced.
 - **Health bars over creatures**: a small bar floats over a creature's head while it's hunting you, for 5 s after you hit it, while locked on, or when it's hurt and within 12 m. It hides behind walls and shrinks with distance. Hostiles have red bars; neutral creatures have pale ones. Code: `UI/HUD.CreatureBars.cs`.
 - **Area label** now sits under the special-charge row (it's part of the status column, so it follows the bars).
