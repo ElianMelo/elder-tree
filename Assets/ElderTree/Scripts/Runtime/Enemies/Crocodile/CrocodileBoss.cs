@@ -24,7 +24,7 @@ namespace ElderTree.Enemies
     /// </summary>
     public partial class CrocodileBoss : BossBase
     {
-        public enum Mode { Dormant, Flying, Landing, Grounded, Charging, Staggered, Crashing, Dead, Cinematic }
+        public enum Mode { Dormant, Flying, Landing, Grounded, Charging, Staggered, Crashing, Dead, Cinematic, Roaming }
 
         public string displayName = "Crocodile";
 
@@ -92,7 +92,9 @@ namespace ElderTree.Enemies
         protected override bool LocalIsAlive => State != Mode.Dead && State != Mode.Dormant;
         protected override bool LocalIsStaggered => State == Mode.Staggered;
         protected override bool LocalPhaseTwo => phaseTwo;
-        public bool Airborne => transform.position.y > 0.5f;
+        /// <summary>Off the ground of its arena (a hunt map's regions lie at different heights: everything is measured
+        /// from <see cref="arenaCenter"/>, which is at the floor).</summary>
+        public bool Airborne => transform.position.y > arenaCenter.y + 0.5f;
         protected override float LocalHealth => health;
         protected override float LocalPoise => poise;
         protected override string LocalCurrentMove => currentMove;
@@ -208,6 +210,11 @@ namespace ElderTree.Enemies
             int sinceCharge = 0;
             while (true)
             {
+                if (HuntFleeDue)
+                {
+                    yield return HuntRetreat();
+                    if (State == Mode.Roaming) yield break;
+                }
                 if (!PhaseTwo && Health <= maxHealth * phaseTwoAt) yield return PhaseShift();
                 yield return Orbit(Random.Range(PhaseTwo ? 1.4f : 2.2f, PhaseTwo ? 2.8f : 3.8f) / Aggression);
 
@@ -252,6 +259,8 @@ namespace ElderTree.Enemies
         // ================================================================== flight primitives
         Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
         Vector3 Heading => Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+        /// <summary>A height over the arena's floor (the Drowned Garrison's is 0; a hunt region's is wherever it lies).</summary>
+        float Alt(float a) => arenaCenter.y + a;
 
         /// <summary>Banked turn toward a flat direction while holding an altitude and speed.</summary>
         void Steer(Vector3 dir, float altitude, float speed, float dt, float turnMul = 1f)
@@ -261,7 +270,7 @@ namespace ElderTree.Enemies
             if (dir.sqrMagnitude > 1e-4f)
             {
                 float target = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
-                yaw = Mathf.MoveTowardsAngle(yaw, target, turnRate * turnMul * SpeedMul * dt);
+                yaw = Mathf.MoveTowardsAngle(yaw, target, turnRate * turnMul * SpeedMul * (Hunting ? huntTurnBoost : 1f) * dt);
             }
             yawRate = Mathf.DeltaAngle(prevYaw, yaw) / Mathf.Max(dt, 1e-4f);
             float vy = Mathf.Clamp((altitude - transform.position.y) * 1.3f, -7f, 7f);
@@ -282,6 +291,15 @@ namespace ElderTree.Enemies
             if (pivot) pivot.localRotation = Quaternion.Euler(pitch, 0f, bank);
         }
 
+        /// <summary>On a hunt map, a straight run that has carried it past the clearing's edge bends back onto the orbit
+        /// (the clearing is ringed by banks and trees); elsewhere the direction as given.</summary>
+        Vector3 Held(Vector3 dir)
+        {
+            if (!Hunting) return dir;
+            Vector3 rel = Flat(transform.position - arenaCenter);
+            return rel.magnitude > arenaRadius - 3f && Vector3.Dot(Heading, rel) > 0f ? OrbitDir() : dir;
+        }
+
         /// <summary>Direction toward a point a little ahead on the orbit circle (pulls back in from far away).</summary>
         Vector3 OrbitDir()
         {
@@ -298,7 +316,7 @@ namespace ElderTree.Enemies
             {
                 float dt = Time.deltaTime;
                 t += dt;
-                Steer(OrbitDir(), cruiseAltitude, cruiseSpeed * SpeedMul, dt);
+                Steer(OrbitDir(), Alt(cruiseAltitude), cruiseSpeed * SpeedMul, dt);
                 yield return null;
             }
         }
@@ -356,7 +374,7 @@ namespace ElderTree.Enemies
                 Vector3 to = Flat(PlayerPos - transform.position);
                 float alt = to.magnitude > 18f ? 7f : 8f;
                 bool passed = roared && Vector3.Dot(to, Heading) < 0f;
-                Steer(passed ? OrbitDir() : to, passed ? cruiseAltitude : alt, passed ? cruiseSpeed : 20f, dt, passed ? 1f : 0.6f);
+                Steer(passed ? OrbitDir() : to, Alt(passed ? cruiseAltitude : alt), passed ? cruiseSpeed : 20f, dt, passed ? 1f : 0.6f);
                 if (!roared && to.magnitude < 14f)
                 {
                     roared = true;
@@ -396,15 +414,16 @@ namespace ElderTree.Enemies
             int n = PhaseTwo ? carpetBombs + 3 : carpetBombs;
             float L = (n - 1) * carpetSpacing;
             float speed = cruiseSpeed * SpeedMul;
-            float alt = cruiseAltitude - 1f;
+            float alt = Alt(cruiseAltitude - 1f);
 
             float lead = speed * bombFallTime * 0.5f;    // the bomb trails forward under the plane
             float need = L * 0.5f + lead + 4f;
 
             // plan the run: of 16 headings across the player, take the one whose entry point lies ahead
             // of the plane and lines up with its current flight, then curve onto it
-            Vector3 C0 = Flat(PlayerPos);
+            Vector3 C0 = Flat(Aim);
             Vector3 X = Flat(transform.position);
+            float far = Hunting ? 13f : 40f;           // on a hunt map the run has to start and end over the clearing
             Vector3 D = Heading;
             float best = float.MaxValue;
             for (int k = 0; k < 16; k++)
@@ -413,10 +432,12 @@ namespace ElderTree.Enemies
                 Vector3 toP = (C0 - cand * need) - X;
                 float d = toP.magnitude;
                 float score = Vector3.Angle(Heading, toP) + Vector3.Angle(toP, cand) * 0.7f + d * 0.6f + (d < 12f ? 300f : 0f)
-                              + (Flat(C0 - cand * need - arenaCenter).magnitude > 40f ? 200f : 0f);
+                              + (Flat(C0 - cand * need - arenaCenter).magnitude > far ? 200f : 0f)
+                              + (Hunting && Flat(C0 + cand * need - arenaCenter).magnitude > far ? 200f : 0f);
                 if (score < best) { best = score; D = cand; }
             }
             Vector3 P0 = C0 - D * need;
+            if (Hunting) P0 = arenaCenter + Vector3.ClampMagnitude(Flat(P0 - arenaCenter), arenaRadius + 1f);
             P0.y = alt;
             yield return FlyPath(P0, D, speed, 0.85f);
 
@@ -445,7 +466,7 @@ namespace ElderTree.Enemies
             while (Time.time < end)
             {
                 float dt = Time.deltaTime;
-                Steer(D, alt, speed, dt, 0f);
+                Steer(Held(D), alt, speed, dt, Hunting ? 1f : 0f);
                 while (next < n && Time.time >= dropAt[next])
                 {
                     bombs[next].Release(SocketPos, vel);
@@ -470,7 +491,8 @@ namespace ElderTree.Enemies
                 float dt = Time.deltaTime;
                 t += dt;
                 Vector3 to = Flat(PlayerPos - transform.position);
-                Steer(to.magnitude > 9f ? to : Heading, cruiseAltitude, speed, dt, 1.1f);
+                Vector3 steer = Flat(Aim - transform.position);
+                Steer(steer.magnitude > 9f ? steer : Held(Heading), Alt(cruiseAltitude), speed, dt, 1.1f);
                 if (Time.time >= nextDrop && to.magnitude < 17f && PlayerAlive)
                 {
                     Vector3 lead = Player.motor.PlanarVelocity * strikeFallTime * 0.9f;
@@ -498,15 +520,16 @@ namespace ElderTree.Enemies
         {
             int n = PhaseTwo ? livingBombs + 1 : livingBombs;
             float speed = cruiseSpeed * SpeedMul * 0.85f;
-            const float lowAlt = 5.5f;
+            float lowAlt = Alt(5.5f);
+            if (Hunting) lowAlt = Mathf.Max(lowAlt, Blast.Ground(Aim).y + 4.5f);   // you may be up on a rampart or a bank
             float t = 0f;
             // swoop: dive toward the player, drop a stick of walkers as we pass
             while (t < 8f)
             {
                 float dt = Time.deltaTime;
                 t += dt;
-                Vector3 to = Flat(PlayerPos - transform.position);
-                Steer(to.magnitude > 6f ? to : Heading, lowAlt, speed, dt, 1.2f);
+                Vector3 to = Flat(Aim - transform.position);
+                Steer(to.magnitude > 6f ? to : Held(Heading), lowAlt, speed, dt, 1.2f);
                 if (to.magnitude < 11f && Vector3.Angle(Heading, to) < 30f && transform.position.y < lowAlt + 2.5f) break;
                 yield return null;
             }
@@ -517,11 +540,11 @@ namespace ElderTree.Enemies
                 Vector3 side = Quaternion.Euler(0, 90, 0) * Heading * ((i % 2 == 0 ? 1 : -1) * (0.6f + 0.5f * i));
                 lb.Launch(SocketPos, vel * 0.55f + side + Vector3.down * 1f, this, PhaseTwo ? 1.15f : 1f);
                 float w = 0.32f;
-                while ((w -= Time.deltaTime) > 0f) { Steer(Heading, lowAlt, speed, Time.deltaTime); yield return null; }
+                while ((w -= Time.deltaTime) > 0f) { Steer(Held(Heading), lowAlt, speed, Time.deltaTime); yield return null; }
             }
             // climb out
             t = 0f;
-            while (t < 2.5f) { t += Time.deltaTime; Steer(OrbitDir(), cruiseAltitude, cruiseSpeed * SpeedMul, Time.deltaTime, 0.8f); yield return null; }
+            while (t < 2.5f) { t += Time.deltaTime; Steer(OrbitDir(), Alt(cruiseAltitude), cruiseSpeed * SpeedMul, Time.deltaTime, 0.8f); yield return null; }
         }
 
         // ================================================================== ground charge
@@ -535,14 +558,15 @@ namespace ElderTree.Enemies
             Vector3 H = Flat(PlayerPos - S).normalized;
             if (H.sqrMagnitude < 0.5f) H = Flat(arenaCenter - S).normalized;
 
-            // approach from outside the arena, gliding down onto the line
+            // approach from outside the arena, gliding down onto the line (a hunt clearing: from wherever the sky is open)
             Vector3 A = S - H * 16f + Vector3.up * 9f;
+            if (Hunting) PlanHuntLanding(out S, out H, out A);
             float t = 0f;
             while (t < 9f && Flat(A - transform.position).magnitude > 6f)
             {
                 float dt = Time.deltaTime;
                 t += dt;
-                Steer(A - transform.position, 9f, cruiseSpeed * SpeedMul, dt, 1.2f);
+                Steer(A - transform.position, A.y, cruiseSpeed * SpeedMul, dt, 1.2f);
                 yield return null;
             }
             State = Mode.Landing;
@@ -590,7 +614,9 @@ namespace ElderTree.Enemies
                     float target = remaining < 5f ? Mathf.Lerp(3f, chargeSpeed * SpeedMul, remaining / 5f) : chargeSpeed * SpeedMul;
                     spd = Mathf.MoveTowards(spd, target, (remaining < 5f ? 40f : 32f) * dt);
                     travelled += spd * dt;
-                    transform.position = start + dir * travelled;
+                    Vector3 np = start + dir * travelled;
+                    if (Hunting) np.y = Blast.Floor(np).y;
+                    transform.position = np;
                     vel = dir * spd;
                     pitchOffset = -3f;
                     ApplyAttitude(dt, false);
@@ -646,6 +672,7 @@ namespace ElderTree.Enemies
                 vel = Vector3.MoveTowards(vel, Heading * endSpeed, decel * dt);
                 Vector3 np = transform.position + vel * dt;
                 // never roll out of the arena
+                if (Hunting) np.y = Blast.Floor(np).y;
                 if (Flat(np - arenaCenter).magnitude < arenaRadius + 1f) transform.position = np;
                 ApplyAttitude(dt, false);
                 if (contact) DbgContact();
@@ -728,13 +755,21 @@ namespace ElderTree.Enemies
             yawRate = Mathf.DeltaAngle(prev, yaw) / Mathf.Max(dt, 1e-4f);
         }
 
-        void GroundStep(float dt) => ApplyAttitude(dt, false);
+        void GroundStep(float dt)
+        {
+            ApplyAttitude(dt, false);
+            // a hunt clearing isn't a flat field: settle onto the mud under it (not mid-hop)
+            if (!Hunting) return;
+            Vector3 p = transform.position;
+            float floor = Blast.Floor(p).y;
+            if (Mathf.Abs(p.y - floor) < 1.5f) { p.y = Mathf.MoveTowards(p.y, floor, 6f * dt); transform.position = p; }
+        }
 
         void SlideBy(Vector3 delta)
         {
             Vector3 np = transform.position + delta;
             Vector3 rel = Flat(np - arenaCenter);
-            if (rel.magnitude > arenaRadius) np = arenaCenter + rel.normalized * arenaRadius + Vector3.up * np.y;
+            if (rel.magnitude > arenaRadius) np = new Vector3(arenaCenter.x, np.y, arenaCenter.z) + rel.normalized * arenaRadius;
             transform.position = np;
         }
 
@@ -769,7 +804,7 @@ namespace ElderTree.Enemies
             SetBodyColliders(true);
             propTarget = 600f;
             float t = 0f, cd = 0.9f;
-            while (t < duration)
+            while (t < duration && !HuntFleeDue)
             {
                 float dt = Time.deltaTime;
                 t += dt;
@@ -1065,17 +1100,34 @@ namespace ElderTree.Enemies
             AudioManager.Play(Sfx.CrocRoar, transform.position, 0.7f, 1.2f);
             float spd = 0f, t = 0f, dustT = 0f;
             bool runHit = false;
-            while (transform.position.y < cruiseAltitude - 1f && t < 6f)
+            // in the garrison a long, gentle climb out over the field; on a hunt map the trees close in round a short
+            // clearing, so it scrambles: a short run, then a hard climb, nose high
+            bool scramble = Hunting;
+            float rotate = scramble ? 0.6f : 1.1f, maxClimb = scramble ? 10f : 6f, climbAccel = scramble ? 11f : 5f;
+            while (transform.position.y < Alt(cruiseAltitude) - 1f && t < 6f)
             {
                 float dt = Time.deltaTime;
                 t += dt;
-                spd = Mathf.MoveTowards(spd, cruiseSpeed * SpeedMul * 1.1f, 9f * dt);
-                float climb = t > 1.1f ? Mathf.Min(6f, (t - 1.1f) * 5f) : 0f;
+                spd = Mathf.MoveTowards(spd, cruiseSpeed * SpeedMul * 1.1f, (scramble ? 12f : 9f) * dt);
+                float climb = t > rotate ? Mathf.Min(maxClimb, (t - rotate) * climbAccel) : 0f;
+                // on a hunt map it banks round onto its orbit as it climbs, so it stays over the clearing (and under no tree)
+                if (scramble && t > rotate + 0.2f)
+                {
+                    Vector3 od = OrbitDir();
+                    float prev = yaw;
+                    yaw = Mathf.MoveTowardsAngle(yaw, Mathf.Atan2(od.x, od.z) * Mathf.Rad2Deg, turnRate * huntTurnBoost * dt);
+                    yawRate = Mathf.DeltaAngle(prev, yaw) / Mathf.Max(dt, 1e-4f);
+                }
                 vel = Heading * spd + Vector3.up * climb;
                 transform.position += vel * dt;
-                pitchOffset = t > 1.1f ? -6f : 0f;
+                pitchOffset = t > rotate ? (scramble ? -14f : -6f) : 0f;
                 ApplyAttitude(dt, false);
-                if (transform.position.y < 0.5f)
+                if (scramble && t > rotate)
+                {
+                    bank = Mathf.Lerp(bank, Mathf.Clamp(-yawRate * 0.55f, -maxBank, maxBank), Ease.Damp(3f, dt));
+                    if (pivot) pivot.localRotation = Quaternion.Euler(pitch, 0f, bank);
+                }
+                if (transform.position.y < arenaCenter.y + 0.5f)
                 {
                     DbgContact();
                     if (HitEach(runHit, () => ContactHit(chargeDamage * 0.7f, ImpactWeight.Heavy))) runHit = true;
@@ -1154,7 +1206,7 @@ namespace ElderTree.Enemies
             if (State == Mode.Grounded) closePressure += info.explosive ? 0.12f : 0.2f;
             health = Mathf.Max(0f, Health - info.damage);
             bool broke = false;
-            if (State != Mode.Staggered && !info.critical)
+            if (State != Mode.Staggered && !info.critical && !huntTravel)
             {
                 poise -= info.poiseDamage;
                 if (Poise <= 0f) { poise = maxPoise; broke = true; }

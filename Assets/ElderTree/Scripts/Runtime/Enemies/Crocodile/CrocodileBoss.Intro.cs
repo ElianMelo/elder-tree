@@ -33,7 +33,16 @@ namespace ElderTree.Enemies
         [Tooltip("A deep whoosh as it roars past the camera.")]
         public AudioClip introPassClip;
 
-        public override bool HasIntroCinematic => CrocodileAirstrip.Find() != null;
+        public override bool HasIntroCinematic
+        {
+            get
+            {
+                var a = CrocodileAirstrip.Find();
+                if (a == null) return false;
+                // on a hunt map the departure only plays where the airstrip is (it is found asleep beside it)
+                return !Hunting || a.park == null || Flat(a.park.position - arenaCenter).magnitude < 45f;
+            }
+        }
 
         const float WaterY = -0.14f;
         CrocodileAirstrip strip;
@@ -318,7 +327,7 @@ namespace ElderTree.Enemies
                 float rNow = Mathf.Lerp(r0, r1, Mathf.Clamp01(theta / (Mathf.PI * 2f)));
                 theta += flightSpeed * dt / Mathf.Max(4f, rNow);
                 // height: climb to the top, then down to pass over you, then up to the fight's cruise height
-                float target = theta < thDive ? strip.climbAltitude : theta < thPass ? strip.passAltitude : cruiseAltitude;
+                float target = Alt(theta < thDive ? strip.climbAltitude : theta < thPass ? strip.passAltitude : cruiseAltitude);
                 float vmax = theta < thDive ? 7f : 7.5f;
                 vyF = Mathf.MoveTowards(vyF, Mathf.Clamp((target - yF) * 1.1f, -vmax, vmax), (theta < thDive ? 12f : 6f) * dt);
                 yF += vyF * dt;
@@ -437,6 +446,7 @@ namespace ElderTree.Enemies
             SetBodyColliders(false);
             foreach (var s in engineSmoke) if (s) s.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             if (engineAudio && !engineAudio.isPlaying) engineAudio.Play();
+            huntMet = true;
             // from where the cinematic left it: in the air, at speed
             if (Flat(vel).sqrMagnitude < 1f) vel = Heading * cruiseSpeed;
             propTarget = 2400f;

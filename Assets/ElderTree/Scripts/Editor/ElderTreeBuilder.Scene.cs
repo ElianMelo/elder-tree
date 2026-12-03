@@ -436,7 +436,7 @@ namespace ElderTree.EditorTools
         public static void RegisterBuildScenes()
         {
             var list = new System.Collections.Generic.List<EditorBuildSettingsScene>();
-            foreach (var path in new[] { MainMenuScenePath, ScenePath, SwampScenePath, BeachScenePath, ForestScenePath, CaveScenePath, HuntFairyScenePath })
+            foreach (var path in new[] { MainMenuScenePath, ScenePath, SwampScenePath, BeachScenePath, ForestScenePath, CaveScenePath, HuntFairyScenePath, HuntSwampScenePath })
                 if (File.Exists(path)) list.Add(new EditorBuildSettingsScene(path, true));
             EditorBuildSettings.scenes = list.ToArray();
         }

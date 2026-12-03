@@ -163,10 +163,11 @@ namespace ElderTree.EditorTools
             },
             new()
             {
-                region = "Drowned Garrison", boss = "Crocodile", bossId = "crocodile", maskId = "alligator", maskName = "Alligator Mask",
-                epithet = "Bombardier of the Drowned Garrison", scene = SceneFlow.Swamp,
-                description = "A sunken wartime outpost in a green-lit swamp, its searchlights still sweeping the fog. Something sleeps " +
-                              "on the airstrip. When it wakes it takes to the sky, and the cannonballs follow.",
+                region = "Drowned Marches", boss = "Crocodile", bossId = "crocodile", maskId = "alligator", maskName = "Alligator Mask",
+                epithet = "Bombardier of the Drowned Garrison", scene = SceneFlow.HuntSwamp,
+                description = "Six islands of firm ground in a drowned war-swamp, cypress standing in black water between them: a sentry camp, a flooded airstrip, a " +
+                              "cypress mire, the garrison's ruins, a sunken causeway, a heron rookery. It sleeps somewhere out there. Wake it, " +
+                              "and when it takes to the sky, follow.",
             },
             new()
             {

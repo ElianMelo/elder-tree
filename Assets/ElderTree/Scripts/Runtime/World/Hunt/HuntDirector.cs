@@ -27,6 +27,13 @@ namespace ElderTree.World
         [Tooltip("The quarry (part of its name in the encounter's roster).")]
         public string bossName = "Fairy";
         public string quarryTitle = "The Fairy";
+        [Tooltip("How the notes speak of the quarry (\"She flew toward area 3\").")]
+        public string quarryPronoun = "She";
+        [Tooltip("Where the opening note says it stirs (\"The Fairy stirs somewhere in the hollows\").")]
+        public string whereNote = "in the hollows";
+        [Tooltip("The region it waits in at the start (0: any allowed region away from the camp). A quarry whose first-meeting " +
+                 "cinematic needs a particular place (the Crocodile's airstrip) starts there.")]
+        public int firstRegion;
         [Tooltip("Health fractions at which the quarry breaks off and flies to another region.")]
         public float[] fleeAt = { 0.72f, 0.42f };
         [Tooltip("How close (with a clear line) you must come before it notices you.")]
@@ -70,9 +77,9 @@ namespace ElderTree.World
             while (hud != null && hud.TitleShowing) yield return null;
             yield return new WaitForSeconds(startDelay);
             int start = player != null ? map.NearestRegion(player.transform.position) : map.campRegion;
-            int r = PickRegion(start, -1, adjacentOnly: false);
+            int r = firstRegion > 0 && map.Get(firstRegion) != null ? firstRegion : PickRegion(start, -1, adjacentOnly: false);
             PlaceQuarry(r);
-            hud?.ShowHuntNote($"{quarryTitle} stirs somewhere in the hollows");
+            hud?.ShowHuntNote($"{quarryTitle} stirs somewhere {whereNote}");
             Debug.Log($"[Hunt] quarry waits in area {r} ({map.Get(r)?.name})");
         }
 
@@ -192,7 +199,7 @@ namespace ElderTree.World
             State = Phase.Travelling;
             var r = map.Get(dest);
             hud?.ShowBanner($"{quarryTitle.ToUpperInvariant()} FLED");
-            hud?.ShowHuntNote($"She flew toward area {dest} · {r?.name}");
+            hud?.ShowHuntNote($"{quarryPronoun} flew toward area {dest} · {r?.name}");
             Debug.Log($"[Hunt] quarry flees {cur} -> {dest} ({path.Count} points)");
             return path;
         }

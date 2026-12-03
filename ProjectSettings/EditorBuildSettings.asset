@@ -26,6 +26,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/ElderTree/Scenes/Hunt_Fairy.unity
     guid: 62d23cd14ff99a5409cf161759b94114
+  - enabled: 1
+    path: Assets/ElderTree/Scenes/Hunt_Swamp.unity
+    guid: 5178d246043e5e14883352e0843e60b0
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

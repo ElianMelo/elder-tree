@@ -2,7 +2,8 @@
 
 This is the model for every hunt map. It records what was built for the Fairy, why each choice was made, the tools
 used, and the steps to repeat it for the Crocodile, Shark and Druid. A new chat that starts on another map should read
-this file first, then `Docs/HANDOFF.md` §44 (the hunt map's handoff and its open questions).
+this file first, then `Docs/HANDOFF.md` §44 (the hunt map's handoff and its open questions). The second map, the
+Crocodile's open-air "Drowned Marches" (HANDOFF §45), is in section 15: read it for any outdoor map or flying boss.
 
 Built 2026-12-02 and committed as `36c8cd37` on `programming`. The user played it and approved it with "the map
 its great, you maintain the current version". Treat the layout and the systems below as the accepted baseline.
@@ -338,7 +339,7 @@ Blender needs absolute output paths; the Blender→Unity axis swap mirrors meshe
    open-topped: raise `bounds` and drop the roof, or use `openings` widely.
 4. **Props and creatures**: copy `build_hunt_props.py`, exec the biome's own arena kit instead of `build_cave.py`,
    and design 2 hostile and 2 neutral creatures that fit the biome. Check the preview renders.
-5. **Builder**: a new partial `ElderTreeBuilder.Hunt<Boss>.cs` with its own menu items (next free numbers after 9o),
+5. **Builder**: a new partial `ElderTreeBuilder.Hunt<Boss>.cs` with its own menu items (next free numbers after 9q),
    following the 9o step order. Use a fixed `Random.InitState` seed.
 6. **Scene flow**: a `SceneFlow.Hunt<Boss>` constant and the level-select entry pointed at it
    (`ElderTreeBuilder.MainMenu.cs`), with a region name and description.
@@ -360,4 +361,130 @@ Blender needs absolute output paths; the Blender→Unity axis swap mirrors meshe
 3. A faint limit (MH fails the quest after 3)?
 4. Delete the old one-room `Cave_Fairy` arena, or keep it as a quick fight?
 5. Two flights (72% / 42%) right? Should the boss also move areas on its own when a fight drags on?
-6. Which boss gets the next hunt map?
+6. Which boss gets the next hunt map? (Answered once: the Crocodile, section 15. The Shark or the Druid next.)
+
+---
+
+## 15. The second map: "Drowned Marches" (open air, a flying boss)
+
+Built 2026-12-03 for the Crocodile (HANDOFF §45). It follows sections 1–13 step by step. This section records only
+what was different, so the Shark (beach) and the Druid (forest) can start from whichever map is closer.
+
+**Files**
+
+| Part | Fairy | Crocodile |
+|---|---|---|
+| Layout | `hunt_fairy_layout.json` | `hunt_swamp_layout.json` |
+| Terrain | `build_hunt_fairy.py` | `build_hunt_swamp.py` → `Art/Models/Swamp/Hunt/HuntMarsh.fbx` (objects `Marsh_R1..R6`) |
+| Props and creatures | `build_hunt_props.py` | `build_hunt_swamp_props.py` |
+| Builder | `ElderTreeBuilder.HuntFairy.cs` (9n, 9o) | `ElderTreeBuilder.HuntSwamp.cs` (9p, 9q) |
+| Boss partial | `FairyBoss.Hunt.cs` | `CrocodileBoss.Hunt.cs` |
+
+The next free menu numbers are 9r and 9s.
+
+**Rule: a swamp gets its height from landforms, not cliffs.** The first version copied the cave's method: regions
+cut into forested uplands, with root walls, an 8 m cliff, a 12 m bluff and a cave trail. You rejected it: "those walls
+dont make sense with swamp map". Real wetlands are almost flat. Their relief comes from:
+- the water table
+- natural levees along old channels
+- shell middens
+- tree islands (hammocks)
+- floating peat
+- giant trees
+- whatever people built
+
+So the terrain was rebuilt as below. Pick the relief from what the biome really has. A beach would get dunes, a
+seawall and a pier; a forest would get roots, fallen trunks and rock outcrops. Don't use cave walls on a map that isn't
+a cave.
+
+**Swamp terrain (`build_hunt_swamp.py`, a heightfield, not the cave's 3D field)**
+- `ground_base`: the backswamp bed sits at `deep` (−2.4) with noise. Each area rises out of it to its `floor` over
+  `fall` [k0, k1] times its radius (default [0.82, 1.2]). Pools dig down to their `bottom`.
+- Landforms are max-blended on top (`smax`, k 0.5):
+  - **trails** become levee ridges (half-width r × 0.75, side slope 0.5). Trails with `"boardwalk": true` are skipped,
+    because planks cross the deep water instead.
+  - **`ridges`** are long banks: the airstrip levee and runway fill, the garrison's earth ramp, the causeway's old road.
+  - **`mounds`** are knolls and islands: the camp midden, the peat bank, tree islands, the banyan island, the
+    rookery hammock. `steep` with a `dir` makes one side a cut bank, for the peat bank.
+- **Concrete** is the only cut face. `rocks` of type `box` with `"mat": "concrete"` are carved out of the field as
+  boxes (`smax(F, −box, 0.12)`) and painted `M_Concrete`.
+- The field is still meshed with surface nets (decimate 0.24) and split into `Marsh_R1..R6`.
+- **Water table**: one 4 m grid mesh at `water` (0), on layer 4 with `M_MarshWater`. Lilies go where the ground is
+  under the water, and reeds along the shores.
+- **The edge** (`Marsh_Edge`): a 2D contour of the walkable height at `edge` (−0.7), with the boardwalk corridors
+  raised, extruded from −6 to 40 m. In Unity it has no renderer and sits on layer 2 (Ignore Raycast), so the player
+  collides with it but `groundMask` and the camera's deoccluder ignore it.
+  - **Gotcha:** don't build a two-sided wall as two opposite windings on the same vertices. `mesh.validate()` (or PhysX cooking) drops
+    one as a duplicate face, the wall goes one-sided in places, and the player walked out through it. Build two sheets
+    0.1 m either side of the contour, one per winding.
+  - Check it with rays from each area centre in 16 directions (all must hit layer 2), then walk out of the map.
+- `HuntMap` region `radii.y` is 40, so a player on a 12 m tree stand still counts as inside the area.
+- Axes: Unity (x, y, z) = Blender (−x, −z, y), as before.
+
+**Climbing kit in a swamp**
+- **Climb trees** (`build_climb_tree` in `build_hunt_swamp_props.py`): the strangler fig, two banyans and a broken
+  cypress. Each tree has a flat climbing face of roots on one side. A `Climbable` sits on that face, and a plank stand
+  (`tree_stand`, 4.6 m deep) at the top. Each is given by three numbers, which **must match in Blender and in the
+  builder's `ClimbTrees` table**:
+  - `P`: height of the stand
+  - `F`: how far the face stands out from the trunk's centre
+  - `W`: width of the face
+
+  The `Climbable` is placed at the trunk plus normal × F, at the ground. The stand and trunk get MeshColliders, the
+  crown doesn't. The broken cypress has a jagged cap and no stand.
+- **Garrison concrete**: a 5 m ladder (0.9 wide) and a 3 × 5 m cargo net, scaled in Y to the face. The builder
+  raycasts to the concrete to put them flush.
+- **Boardwalk**: 4 × 2.4 m plank spans with a rail, laid along `boardwalk` trails. Their ends sit flush with the
+  shore ground, and there's a lantern at each end.
+- **Bog-bloat bounces** (`BounceCap` on a glowing sac). `height` is the apex. Set the horizontal launch to about
+  **5–7 m/s for every 5–9 m to the target**. All four reach their stand or ledge.
+- **Stilt decks** step up in the mire (2.1, 4.2, 6.3), with legs scaled down to the floor.
+- A lantern and light hang at the top of every climb so the routes read at night. The searchlights on the watchtower
+  and the rampart are the arena's `Searchlight`, re-aimed by `HuntSearch()`.
+- Keep pools off the boss's `rest`: the mire's first pool put the sleeping Crocodile in 0.7 m of water.
+
+**A flying boss in a clearing.** The arena Crocodile flew a 30 m circle over open water. In a hunt area that circle
+hits trees. What made it fit:
+1. **Clearing:** the builder keeps anything tall (trees, towers, wrecks, torches) **25 m** from each boss `rest`, and
+   snags 15 m (`TreeClear`, `SnagClear`, `InClearing`). Use the watcher (below) to find what still reaches in.
+2. **Orbit:** `huntArenaRadius` is 11 (orbit 10.5) and `huntCruiseAltitude` is 13.
+   - `huntTurnBoost` 2 doubles the turn rate. At 13 m/s that is about a 5 m turning radius, against 21 m before.
+   - `Held(dir)` bends any straight run back onto the orbit once the plane is past `arenaRadius − 3` and heading out.
+   - The aim is clamped to `arenaRadius − 1`.
+   - Carpet-bomb entry and exit points are kept within 13 m of the centre.
+   - Result: the plane stays within 18 m of the centre (it went 22–34 m out before).
+3. **Scramble:** a boss met outside its cinematic spot takes off in a climbing turn onto the orbit, not a straight
+   climb (which left the clearing at treetop height).
+4. **Heights:** use `Alt(a) = arenaCenter.y + a` everywhere. The arena assumed a floor at 0, and hunt areas don't
+   (the first marsh had floors from −4 to +8, the rebuilt one 0.2 to 2.4).
+   - **Gotcha:** `SlideBy` rebuilt the position as `arenaCenter + rel + up * np.y`, which added `arenaCenter.y` every
+     frame. In the first version's −2 m mire the boss sank to −210 m. Clamp only x and z, and keep `np.y`.
+5. **Ground moves** (roll, charge, the ground step) follow `Blast.Floor` while hunting, or the boss floats or digs in
+   on uneven ground.
+6. **The intro** plays only if the boss is met within 45 m of its `CrocodileAirstrip` markers. The builder places
+   them in the start area (`HuntDirector.firstRegion`) with shorter `roll`/`liftOff`/`climb` distances, so the
+   departure fits the area.
+
+**Lighting:** an outdoor night map is much darker than the glowing cave.
+- A point light on the main camera (`ViewFill`: (0.4, 0.9, 1.4) local, intensity 8, range 10) keeps the player readable.
+  At intensity 15 it blew out nearby props.
+- Local lights make the swamp water's light glint into a pale sheet, so the marsh uses `M_MarshWater` (glint 0, more
+  weed). Never edit the shared `M_SwampWater`.
+- Fog density is 0.012, with ground fog per area and a separate post profile, so the arena's profile stays as it is.
+
+**Testing additions**
+- `huntregion N` does nothing until the hunt has started. Wait about 4 s after the title card.
+- The stage title card eats the first `tap A` if it comes right at the start, and until the card is gone the stick
+  does nothing (bounces still fire, so a test can look half right). Tap A twice, 1.5 s apart.
+- Climb tests: push into the face for about height / 3 m/s + 1 s, then let go. Pushing longer walks you off the far
+  side of a 4.6 m stand.
+- `tpboss d` puts you d m in front of the boss at its height. On uneven ground that can be inside the terrain, which
+  wakes you at camp. Prefer `tp` to a known open spot.
+- A flight watcher (an `EditorApplication.update` hook, like the one in section 11) logged to `AutoPilot.Log`:
+  - `CLIP` when the hull came within 2.5 m of a prop's bounds below its top
+  - `GROUND` when the ground was within 1.5 m below the boss in flight
+  - `SINK` when there was no floor under the boss
+  - `MOVE` with the furthest distance from the centre so far
+
+  It finds the boss lazily (`FindObjectsInactive.Include`), because the boss is inactive when the hook is installed.
+- A creature watcher logged each nearby creature's `act` (read by reflection), its health and its distance every 0.5 s.

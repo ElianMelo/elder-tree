@@ -27,16 +27,17 @@ MonoBehaviour:
     vista: {fileID: 2800000, guid: b3b9fa52f97cd9f4f94514fad56ea21c, type: 3}
     portrait: {fileID: 2800000, guid: 74fa1215cc25e0944a3997490496ee0e, type: 3}
     silhouette: {fileID: 2800000, guid: 065becd0d3f355044a5a636c1978f332, type: 3}
-  - region: Drowned Garrison
+  - region: Drowned Marches
     boss: Crocodile
     bossId: crocodile
     maskId: alligator
     maskName: Alligator Mask
     epithet: Bombardier of the Drowned Garrison
-    description: A sunken wartime outpost in a green-lit swamp, its searchlights
-      still sweeping the fog. Something sleeps on the airstrip. When it wakes it
-      takes to the sky, and the cannonballs follow.
-    scene: Swamp_Crocodile
+    description: 'Six islands of firm ground in a drowned war-swamp, cypress standing
+      in black water between them: a sentry camp, a flooded airstrip, a cypress mire,
+      the garrison''s ruins, a sunken causeway, a heron rookery. It sleeps somewhere out there. Wake it, and
+      when it takes to the sky, follow.'
+    scene: Hunt_Swamp
     bossArg: 
     vista: {fileID: 2800000, guid: 603a395630e6b8247bf76e2823ea99fa, type: 3}
     portrait: {fileID: 2800000, guid: 76f90af984fabc943a3de53232ae3c7e, type: 3}

@@ -1,5 +1,85 @@
 # Handoff — Elder Tree soulslike slice
 
+## 45. Hunt map for the Crocodile: "Drowned Marches"
+
+Your brief: "Following the same setup for the fairy map, create hunt map for the swamp, add layers, verticality, places to climb, enemies to defeat, new areas, regions, assets". Built with the method in `Docs/HUNT_MAPS.md` (§15 there covers open-air maps and flying bosses). Everything was play-tested by autopilot; **nothing is committed**.
+
+**Feedback round (same day).** You said: "those walls dont make sense with swamp map". The first version cut the areas into forested uplands, with root walls, an 8 m cliff, a 12 m bluff and a cave. A real swamp is nearly flat. Its height comes from the water table and from what stands out of it: levees, shell mounds, tree islands (hammocks), floating peat, giant trees, and whatever people built. So the terrain was rebuilt that way, and the walls are gone:
+- **Flat backswamp**: black water at 0, with a soft bed 2.4 m down between the areas. You can't wade into the deep water: an invisible edge follows the line where the ground drops 0.7 m under the surface.
+- **Areas are islands of firm ground** 0.2–2.4 m above the water, joined by **levee trails** (raised banks). The mire–garrison trail is a **plank boardwalk** across the deep water.
+- **Height comes from landforms**: a shell-midden knoll at camp, a levee and a runway fill at the airstrip, a peat bank and tree islands in the mire, a banyan island and stepping stones at the causeway, and a hammock at the rookery.
+- **Climbing** goes up the **giant trees** to plank **stands** in their crowns. The only cut faces are **the garrison's concrete**: a rampart and a bunker, with ladders and a cargo net.
+- The bluff became the **Heron Rookery**: a hammock under the great banyan, with nests on its stand.
+
+**The map** (`Scenes/Hunt_Swamp.unity`, level select → Crocodile → "Drowned Marches"; the old one-room `Swamp` arena is kept but no longer listed). It's open air: a moonlit marsh, cypress standing in black water between six islands. Six trails make two loops (1-2-3-4-1 and 1-5-2):
+
+| # | Area | Ground | What's there |
+|---|---|---|---|
+| 1 | **Sentry Camp** (camp) | +2.4 | Spawn on a shell-midden knoll (4.4 m), with tents, sandbags, a radio mast and a watchtower whose searchlight sweeps. The boss never settles here. |
+| 2 | **Flooded Airstrip** | +0.35 | The Crocodile's home: a runway fill (0.95) of steel mats, a hangar, fuel drums and floodlights. A levee runs along its north side, with a **strangler fig** on it (climb to a stand at 9.6 m) and a bog-bloat bounce up to the same stand. |
+| 3 | **Cypress Mire** | +0.2 | Pools under dead cypresses, a **peat bank** (2.3) with a bounce, two tree islands, three stilt decks stepping up (2.1, 4.2, 6.3), and a **broken cypress** to climb (7.2 m). |
+| 4 | **Garrison Ruins** | +1.4 | A concrete **rampart** (6 m, a ladder and a cargo net, plus an earth ramp) with a searchlight, a **bunker** (4.6 m, a ladder), broken walls, hedgehogs, sandbags and a bounce onto the rampart. |
+| 5 | **Sunken Causeway** | +0.3 | A crashed plane wreck in a lagoon, the old road on a low bank, stepping stones, and a **banyan island**: the small banyan has a stand at 7.9 m, with a bounce up to it. |
+| 6 | **Heron Rookery** | +0.6 | A hammock (3.6) under the **great banyan** (stand at 12.4 m, heron nests on it). The boss doesn't settle here. |
+
+- Every height can be reached without the climb: by ramp, by levee or by bounce.
+- Lanterns hang at the top of every climb so you can find the routes at night. The bog-bloat bounces (`BounceCap`) throw you 5–9 m up onto the stand or ledge they serve.
+- **Data-driven** as before:
+  - `Tools/Blender/hunt_swamp_layout.json` is read by `build_hunt_swamp.py` and `build_hunt_swamp_props.py`.
+  - `build_hunt_swamp.py` builds the terrain as a heightfield: `HuntMarsh.fbx`, with one collider piece per area plus the invisible edge.
+  - `build_hunt_swamp_props.py` builds the creatures and the props: the climbing trees with their stands, the ladder, the cargo net, boardwalk spans, bloats, decks, the hangar, runway mats, the wreck, ruins, dead trees, nests and drums.
+  - The Unity builder is `ElderTreeBuilder.HuntSwamp.cs`. **Elder Tree/9p** builds the art: 10 PSX textures and 21 new materials, with nothing existing overwritten. **9q** builds the scene, with its own post profile `Settings/HuntSwampPostProfile.asset`.
+
+**Creatures** (`Enemies/Creatures/`, on the shared `Creature` base): 14 hostile, 14 neutral.
+- **Mudskipper** (10, hostile): a dog-sized bog-fish that crutches about on its fins. It has a lunge bite (16) and a mud spit (10) at your legs. Aggro range 7 m.
+- **Bloodfly** (4, hostile): an arm-long swamp dragonfly that darts around you. It stops dead in the air (the tell) and spears at your chest (14). Knock its stance and it drops into the mud. Aggro range 9 m.
+- **Reedhog** (7, neutral): a bristle-backed marsh boar rooting in the mud. It stares at you, then bolts. Strike it and it may gore you once (18) before it runs.
+- **Stiltwader** (7, neutral, one more in the rookery): a tall grey heron wading the shallows. Disturbed, it runs three strides and flaps off to land elsewhere on its patch.
+
+**The Crocodile on a hunt map** (`Enemies/Crocodile/CrocodileBoss.Hunt.cs`, implements `IHuntBoss`)
+- It starts asleep beside its plane on the airstrip (area 2, `HuntDirector.firstRegion`). The **first meeting plays the full airstrip departure cinematic** there: wake, engine, taxi, takeoff, climbing spiral, moon dive. If you meet it anywhere else, it scrambles: a climbing turn straight into the fight.
+- **Flees at 72% and 42%** health. It climbs above the canopy (34 m), flies to another area, circles down, lands and sleeps there until you find it.
+- **Tighter flying**: on hunt maps it orbits an 11 m circle at 13 m. In the arena this circle was over 30 m.
+  - It turns twice as fast, and every straight run bends back onto the orbit once it passes the edge.
+  - Its aim is clamped inside the circle.
+  - Nothing in the clearing reaches into its flight path, because the builder keeps trees 25 m and snags 15 m from each resting spot.
+- **Ground moves** (roll, charge, landing) follow the uneven floor.
+
+**Also new or changed**
+- `HuntDirector` has three new fields so the hunt text fits a boss that isn't the Fairy: `quarryPronoun` ("It"), `whereNote` ("in the marches") and `firstRegion`.
+- A light on the camera (`ViewFill`) so the player stays visible in the dark marsh.
+- The water uses its own material, `M_MarshWater`: the swamp water without the light glint. Under the camera light, the glint turned the pools into a pale sheet.
+- A fix in `CrocodileBoss.cs`: its sideways slide added the arena's height every frame, so in a low area it sank through the ground (to −210 m). The bug only shows on maps whose floor isn't at 0, so the old arena was never affected.
+- The level select's description of the map now reads "Six islands of firm ground in a drowned war-swamp…".
+
+**Tested by autopilot on the rebuilt map** (0 errors, 0 warnings at the end):
+- Traversal:
+  - **every climb**, up and over onto its top:
+    - strangler fig to 9.6 m
+    - broken cypress to 7.2 m
+    - small banyan to 7.9 m
+    - great banyan to 12.4 m
+    - rampart ladder and cargo net to 6.0 m
+    - bunker ladder to 4.6 m
+  - all four bounces land on their stand or ledge: the fig stand, the peat bank, the rampart and the banyan stand
+  - the boardwalk carries you across (its rail stops a sideways step)
+  - the edge stops you at the deep water. Rays from every area in 16 directions all hit it, and walking out west and south stops at the edge.
+- The boss:
+  - the first-meeting cinematic and the fight on the airstrip
+  - bouts in the mire, the garrison and the causeway: 0 clips, never more than 18 m from the area's centre
+  - both flees, each ending in a landing and a sleep
+  - the kill: the hunt ends, and the game returns to the level select
+- Found and fixed while testing:
+  - The invisible edge was one-sided in places, and you could walk out west of the peat bank and fall off the map. It is now two sheets.
+  - The mire's biggest pool sat on the boss's resting spot, so it slept in 0.7 m of water. The pool moved 12 m north.
+
+**Open questions**
+1. Does the swamp read right now? Look for levees, mounds and tree stands instead of walls. If you want more height, the next landforms to add are a second hammock, a tall shell mound, and a collapsed water tower at the garrison.
+2. The marsh is dark by design (moonlight and fog). Is it too dark? The camera light and the fog density (0.012) are the knobs.
+3. Between bouts the Crocodile sleeps on the ground. Should it circle high over its new area instead, so you can see from afar where it went?
+4. Delete the old one-room `Swamp` arena, or keep it as a quick fight? (The same question as for the Fairy's `Cave_Fairy`.)
+5. Which boss gets the next hunt map: the Shark (beach, open air) or the Druid (forest)?
+
 ## 44. Hunt maps (Monster Hunter style), starting with the Fairy: "Starlit Hollows"
 
 The method, decisions and tools behind this map, written as the model for the next hunt maps: **`Docs/HUNT_MAPS.md`**.
